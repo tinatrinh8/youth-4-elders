@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { clubInfoCopy } from '@/lib/clubInfoCopy'
+import { contactCopy } from '@/lib/contactCopy'
 
 export type SiteLocale = 'en' | 'fr'
 
@@ -114,12 +116,8 @@ export const chromeCopy = {
         buttonLabel: 'LEARN MORE',
       },
     },
-    clubInfo: {
-      aboutTitleWords: ['ABOUT', 'US'],
-      aboutIntro:
-        'Youth 4 Elders is a student-led organization from the University of Ottawa, dedicated to supporting the senior community through meaningful volunteerism.',
-      aboutScrollHint: 'Scroll to find out more',
-    },
+    clubInfo: clubInfoCopy.en,
+    contact: contactCopy.en,
   },
   fr: {
     nav: {
@@ -227,12 +225,8 @@ export const chromeCopy = {
         buttonLabel: 'EN SAVOIR PLUS',
       },
     },
-    clubInfo: {
-      aboutTitleWords: ['À PROPOS', 'DE NOUS'],
-      aboutIntro:
-        "Youth 4 Elders est un organisme dirigé par des étudiants de l'Université d'Ottawa, qui se consacre à supporter la communauté des aînés grâce à des activités de bénévolat.",
-      aboutScrollHint: 'Faites défiler pour en savoir plus',
-    },
+    clubInfo: clubInfoCopy.fr,
+    contact: contactCopy.fr,
   },
 } as const
 

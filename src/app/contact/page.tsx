@@ -2,8 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
+import { useSiteLocale } from '@/lib/siteLocale'
 
-const EVENTS_LINK_TEXT = 'View the events and programs we offer here'
 const CLUB_INFO_LINK_PLACEHOLDER = '__CLUB_INFO_LINK__'
 const EVENTS_LINK_PLACEHOLDER = '__EVENTS_LINK__'
 
@@ -23,6 +23,8 @@ function isValidPhone(value: string) {
 }
 
 export default function Contact() {
+  const { t } = useSiteLocale()
+  const c = t.contact
   const [openFAQs, setOpenFAQs] = useState<number[]>([])
   const [faqInView, setFaqInView] = useState(false)
   const [faqScrollY, setFaqScrollY] = useState(0)
@@ -51,18 +53,8 @@ export default function Contact() {
   const [socialsInView, setSocialsInView] = useState(false)
   const socialsRef = useRef<HTMLDivElement>(null)
 
-  const serviceOptions = [
-    { value: '', label: 'Select...' },
-    { value: 'volunteer', label: 'Volunteering' },
-    { value: 'partnership', label: 'Partnership' },
-    { value: 'events', label: 'Events & programs' },
-    { value: 'membership', label: 'Membership' },
-    { value: 'donations', label: 'Donations & support' },
-    { value: 'media', label: 'Media & press' },
-    { value: 'collaboration', label: 'Collaboration & projects' },
-    { value: 'general', label: 'General inquiry' },
-    { value: 'other', label: 'Other' }
-  ]
+  const serviceOptions = c.form.serviceOptions
+  const faqSections = c.faq.sections
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -130,7 +122,7 @@ export default function Contact() {
         const duration = 600
         const startTime = performance.now()
 
-        const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
+        const easeOutCubic = (progress: number) => 1 - (1 - progress) ** 3
 
         const step = (now: number) => {
           const elapsed = now - startTime
@@ -141,67 +133,10 @@ export default function Contact() {
         }
         requestAnimationFrame(step)
       }
-      const t = setTimeout(startScroll, 200)
-      return () => clearTimeout(t)
+      const timer = setTimeout(startScroll, 200)
+      return () => clearTimeout(timer)
     }
   }, [submitSuccess, submitError])
-
-  const faqSections: { title: string; faqs: { question: string; answer: string }[] }[] = [
-    {
-      title: 'For Interested Members',
-      faqs: [
-        {
-          question: 'What time commitment is expected from members?',
-          answer: 'Youth4Elders is designed to be **flexible**. Most members commit minimally to a **1 hour monthly meeting** to stay engaged with club events and planning! Depending on their availability, general members are free to volunteer their time in one-time events, or be involved in one-time events, short-term initiatives, or ongoing placements.'
-        },
-        {
-          question: 'How are volunteering schedules determined?',
-          answer: 'Scheduling is managed on a **signup basis**. Members indicate their preferred shifts or events, and placements are assigned accordingly. We prioritize **academic balance, flexibility, and consistency** to ensure a positive experience for both volunteers and community partners.'
-        },
-        {
-          question: 'Are there opportunities to join the executive team?',
-          answer: '**Yes.** Youth4Elders actively recruits motivated members into leadership and executive roles throughout the year. Positions are filled through an **application and interview process**, with opportunities to contribute to program development, partnerships, and organizational strategy.'
-        },
-        {
-          question: 'Do I need specific vaccines or immunizations?',
-          answer: '**Some community partner sites may require** standard immunizations depending on their internal policies. Youth4Elders will **communicate any health or immunization requirements in advance** of placements, and alternatives will be offered when possible.'
-        },
-        {
-          question: 'Is a Vulnerable Sector Check (VSC) required?',
-          answer: 'A Vulnerable Sector Check (VSC) is **generally not required** for members of Youth4Elders. However, **some community partners require it** for volunteer placements. Members who wish to volunteer with these partners will need to obtain a VSC, and **Youth4Elders will provide the necessary documentation** to support the process.'
-        },
-        {
-          question: 'Do I need certifications or prior training to volunteer?',
-          answer: '**No prior certifications are required.** All volunteers receive **orientation and role-specific training** provided by Youth4Elders. For specialized programs, additional training may be offered in collaboration with partner organizations. For our knowledge, please indicate in your application if you do have standard first aid or any relevant first responder certifications.'
-        },
-        {
-          question: 'Will I have the opportunity to create and lead my own initiative or event?',
-          answer: '**Absolutely.** Youth4Elders strongly encourages member-led innovation. Volunteers are welcome to **design, propose, and lead their own programs**, workshops, or events, with mentorship and organizational support from the executive team.'
-        }
-      ]
-    },
-    {
-      title: 'For Interested Community Partners',
-      faqs: [
-        {
-          question: 'What does Youth4Elders offer as an organization?',
-          answer: `Youth4Elders provides **trained, reliable student volunteers** who support older adults through volunteerism. Our model emphasizes **intergenerational connection, respect, and meaningful impact**.\n\n${EVENTS_LINK_TEXT} on our ${CLUB_INFO_LINK_PLACEHOLDER} and ${EVENTS_LINK_PLACEHOLDER} pages.`
-        },
-        {
-          question: 'Is there any cost associated with partnering with Youth4Elders?',
-          answer: '**No.** Youth4Elders operates as a **non-profit, volunteer-based** organization. **We do not expect payment** for our services, as our mission is rooted in community service and accessibility.'
-        },
-        {
-          question: 'How flexible is Youth4Elders\' scheduling and availability?',
-          answer: 'We offer **highly flexible** scheduling. Programming can be delivered during **weekdays, evenings, or weekends**, depending on mutual availability. Schedules are coordinated to align with both partner needs and volunteer capacity.'
-        },
-        {
-          question: 'Can organizations request specific events or customized programs?',
-          answer: '**Yes.** Youth4Elders welcomes **formal program or event requests**. We work collaboratively with partners to design **tailored initiatives** that align with organizational goals, resident interests, and logistical requirements.'
-        }
-      ]
-    }
-  ]
 
   const toggleFAQ = (index: number) => {
     setOpenFAQs((prev) =>
@@ -259,20 +194,10 @@ export default function Contact() {
       return (
         <>
           {withBold(before)}
-          <Link href="/club-info" className={linkClass} style={linkStyle}>Club Info</Link>
+          <Link href="/club-info" className={linkClass} style={linkStyle}>{c.faq.clubInfoLinkLabel}</Link>
           {withBold(mid)}
-          <Link href="/events/past" className={linkClass} style={linkStyle}>Past Events</Link>
+          <Link href="/events/past" className={linkClass} style={linkStyle}>{c.faq.pastEventsLinkLabel}</Link>
           {withBold(after)}
-        </>
-      )
-    }
-    if (answer.includes(EVENTS_LINK_TEXT)) {
-      const parts = answer.split(EVENTS_LINK_TEXT)
-      return (
-        <>
-          {withBold(parts[0])}
-          <Link href="/events/upcoming" className={linkClass} style={linkStyle}>{EVENTS_LINK_TEXT}</Link>
-          {parts[1] ? withBold(parts[1]) : null}
         </>
       )
     }
@@ -284,7 +209,6 @@ export default function Contact() {
     const name = target.name
     const value = target.type === 'checkbox' ? (target as HTMLInputElement).checked : target.value
     setFormData(prev => ({ ...prev, [name]: value }))
-    // Clear error for this field when user types
     if (name === 'firstName' || name === 'lastName') {
       if (fieldErrors.name) setFieldErrors(prev => { const next = { ...prev }; delete next.name; return next })
     } else if (name === 'email') {
@@ -300,18 +224,18 @@ export default function Contact() {
     e.preventDefault()
     const errors: { name?: string; email?: string; phone?: string; message?: string } = {}
     if (!formData.firstName.trim() || !formData.lastName.trim()) {
-      errors.name = 'Please enter your name'
+      errors.name = c.form.errors.nameRequired
     }
     if (!formData.email.trim()) {
-      errors.email = 'Please enter your email'
+      errors.email = c.form.errors.emailRequired
     } else if (!isValidEmail(formData.email)) {
-      errors.email = 'Please enter a valid email address'
+      errors.email = c.form.errors.emailInvalid
     }
     if (formData.phone.trim() && !isValidPhone(formData.phone)) {
-      errors.phone = 'Please enter a valid phone number'
+      errors.phone = c.form.errors.phoneInvalid
     }
     if (!formData.projectDescription.trim()) {
-      errors.message = 'Please share your message'
+      errors.message = c.form.errors.messageRequired
     }
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
@@ -335,12 +259,12 @@ export default function Contact() {
         setFormData({ firstName: '', lastName: '', company: '', service: '', email: '', phone: '', projectDescription: '' })
         setTimeout(() => setSubmitSuccess(false), 5000)
       } else {
-        setSubmitErrorMessage(data.error || 'Something went wrong — please try again.')
+        setSubmitErrorMessage(data.error || c.form.errorFallback)
         setSubmitError(true)
       }
     } catch (error) {
       console.error('Error submitting contact form:', error)
-      setSubmitErrorMessage('Something went wrong — please try again.')
+      setSubmitErrorMessage(c.form.errorFallback)
       setSubmitError(true)
     } finally {
       setIsSubmitting(false)
@@ -349,20 +273,18 @@ export default function Contact() {
 
   return (
     <main className="min-h-screen contact-page-tablet-lock" style={{ background: 'transparent' }}>
-      {/* Contact - Two columns: heading (left), form with underline fields (right) */}
       <section id="contact-form" ref={contactFormSectionRef} className="py-16 lg:py-24">
         <div className="max-w-6xl mx-auto px-4 md:px-5 lg:px-8 contact-tablet-align-nav">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Left Column - heading left-aligned, vertically centered with form, shifted up a bit */}
             <div className="flex flex-col items-start justify-center -mt-10 lg:-mt-14">
               <h1
                 className="text-5xl lg:text-7xl xl:text-8xl font-bold leading-tight text-left md:break-words lg:break-normal"
-                style={{ 
-                  fontFamily: 'var(--font-vintage-stylist)', 
+                style={{
+                  fontFamily: 'var(--font-vintage-stylist)',
                   color: 'var(--color-brown-dark)'
                 }}
               >
-                {["Let's", "build", "the", "future", "together."].map((word, i) => (
+                {c.titleWords.map((word, i) => (
                   <span key={i}>
                     <span
                       className={contactTitleVisible ? 'word-fade-in-up-blur-slow' : ''}
@@ -374,40 +296,39 @@ export default function Contact() {
                     >
                       {word}
                     </span>
-                    {i < 4 ? '\u00A0' : ''}
+                    {i < c.titleWords.length - 1 ? '\u00A0' : ''}
                   </span>
                 ))}
               </h1>
               <p
                 className={`mt-4 text-lg lg:text-2xl italic whitespace-nowrap md:whitespace-normal lg:whitespace-nowrap ${contactCaptionVisible ? 'contact-caption-reveal' : 'opacity-0'}`}
-                style={{ 
+                style={{
                   fontFamily: 'var(--font-leiko)',
                   color: 'var(--color-brown-dark)'
                 }}
               >
-                We&apos;d love to hear from you.
+                {c.caption}
               </p>
             </div>
 
-            {/* Right Column - form: pink bg, rounded (less pill), larger type */}
             <div className="w-full relative">
               <div className="w-full relative">
               {submitSuccess && (
                 <div className="contact-form-mobile-compact w-full rounded-2xl p-8 lg:p-10 shadow-lg contact-result-box-in" style={{ background: 'var(--color-pink-light)', border: '2px solid var(--color-brown-dark)' }}>
                   <p className="text-lg font-medium mb-5" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                    Got it — we got your message and we&apos;ll be in touch!
+                    {c.form.successMessage}
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubmitSuccess(false)}
                     className="contact-submit-btn px-10 py-4 rounded-2xl font-semibold text-lg"
-                      style={{ 
+                      style={{
                       background: 'var(--color-brown-dark)',
                       color: 'var(--color-cream)',
                       fontFamily: 'var(--font-kollektif)'
                     }}
                   >
-                    <span className="relative z-10">Submit another</span>
+                    <span className="relative z-10">{c.form.submitAnother}</span>
                   </button>
                 </div>
               )}
@@ -415,28 +336,27 @@ export default function Contact() {
               {!submitSuccess && (
                 <div className="contact-form-enter contact-form-mobile-compact w-full">
               <form onSubmit={handleSubmit} className="space-y-3.5 lg:space-y-6" noValidate>
-                {/* Row 1: Name (required) - First Name | Last Name */}
                 <div
                   className={contactFormVisible ? 'contact-form-row-slide-up' : 'opacity-0'}
                   style={{ animationDelay: contactFormVisible ? '0.1s' : undefined, animationFillMode: 'both' }}
                 >
                   <div>
                   <label htmlFor="contact-first-name" className="block text-base font-medium mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                    Name (required <span style={{ color: 'red' }}>*</span>)
+                    {c.form.nameLabel} <span style={{ color: 'red' }}>*</span>)
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-5">
                     <input
                       id="contact-first-name"
                       type="text"
                       name="firstName"
-                      placeholder="First Name"
+                      placeholder={c.form.firstNamePlaceholder}
                       value={formData.firstName}
                       onChange={handleInputChange}
                       required
                       className="contact-form-field w-full px-5 py-4 rounded-2xl border-2 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-[var(--color-pink-dark)] transition-colors placeholder-[rgba(98,32,47,0.55)]"
-                      style={{ 
+                      style={{
                         background: formData.firstName.trim() ? 'var(--color-pink-light)' : 'var(--color-pink-medium)',
-                        fontFamily: 'var(--font-kollektif)', 
+                        fontFamily: 'var(--font-kollektif)',
                         color: 'var(--color-brown-dark)',
                         fontSize: '17px',
                         borderColor: fieldErrors.name ? 'var(--color-error)' : 'transparent'
@@ -446,7 +366,7 @@ export default function Contact() {
                       id="contact-last-name"
                     type="text"
                       name="lastName"
-                      placeholder="Last Name"
+                      placeholder={c.form.lastNamePlaceholder}
                       value={formData.lastName}
                     onChange={handleInputChange}
                     required
@@ -465,20 +385,19 @@ export default function Contact() {
                   )}
                 </div>
                 </div>
-                {/* Company / group (optional) */}
                 <div
                   className={contactFormVisible ? 'contact-form-row-slide-up' : 'opacity-0'}
                   style={{ animationDelay: contactFormVisible ? '0.16s' : undefined, animationFillMode: 'both' }}
                 >
                   <div>
                     <label htmlFor="contact-company" className="block text-base font-medium mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                      Organization
+                      {c.form.organizationLabel}
                     </label>
                     <input
                       id="contact-company"
                       type="text"
                       name="company"
-                      placeholder="School, company, or group (optional)"
+                      placeholder={c.form.organizationPlaceholder}
                       value={formData.company}
                       onChange={handleInputChange}
                       className="contact-form-field w-full px-5 py-4 rounded-2xl border-2 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-[var(--color-pink-dark)] transition-colors placeholder-[rgba(98,32,47,0.55)]"
@@ -492,7 +411,6 @@ export default function Contact() {
                     />
                   </div>
                 </div>
-                {/* Row 2: Email | Phone */}
                 <div
                   className={contactFormVisible ? 'contact-form-row-slide-up' : 'opacity-0'}
                   style={{ animationDelay: contactFormVisible ? '0.22s' : undefined, animationFillMode: 'both' }}
@@ -500,13 +418,13 @@ export default function Contact() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-5">
                 <div>
                     <label htmlFor="contact-email" className="block text-base font-medium mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                      Email (required <span style={{ color: 'red' }}>*</span>)
+                      {c.form.emailLabel} <span style={{ color: 'red' }}>*</span>)
                     </label>
                   <input
 id="contact-email"
                     type="email"
                     name="email"
-                      placeholder="Your email"
+                      placeholder={c.form.emailPlaceholder}
                     value={formData.email}
                     onChange={handleInputChange}
                     required
@@ -525,13 +443,13 @@ id="contact-email"
                 </div>
                 <div>
                     <label htmlFor="contact-phone" className="block text-base font-medium mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                      Phone number
+                      {c.form.phoneLabel}
                     </label>
                   <input
                       id="contact-phone"
                     type="tel"
                     name="phone"
-                      placeholder="Your phone number"
+                      placeholder={c.form.phonePlaceholder}
                     value={formData.phone}
                     onChange={handleInputChange}
                       className="contact-form-field w-full px-5 py-4 rounded-2xl border-2 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-[var(--color-pink-dark)] transition-colors placeholder-[rgba(98,32,47,0.55)]"
@@ -549,14 +467,13 @@ id="contact-email"
                   </div>
                 </div>
                 </div>
-                {/* Row 3: Service */}
                 <div
                   className={`${contactFormVisible ? 'contact-form-row-slide-up' : 'opacity-0'} ${serviceDropdownOpen ? 'relative z-[200]' : ''}`}
                   style={{ animationDelay: contactFormVisible ? '0.34s' : undefined, animationFillMode: 'both' }}
                 >
                 <div>
                   <label htmlFor="contact-service-trigger" className="block text-base font-medium mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                    Service
+                    {c.form.serviceLabel}
                   </label>
                   <div className={`relative w-full ${serviceDropdownOpen ? 'z-[100]' : ''}`} ref={serviceDropdownRef}>
                     <button
@@ -571,7 +488,7 @@ id="contact-email"
                         fontSize: '17px'
                       }}
                     >
-                    <span>{serviceOptions.find((o) => o.value === formData.service)?.label ?? 'Select...'}</span>
+                    <span>{serviceOptions.find((o) => o.value === formData.service)?.label ?? serviceOptions[0].label}</span>
                     <svg
                       className={`w-5 h-5 flex-shrink-0 absolute right-5 top-1/2 -translate-y-1/2 transition-transform ${serviceDropdownOpen ? 'rotate-180' : ''}`}
                       style={{ color: 'var(--color-brown-dark)' }}
@@ -616,19 +533,18 @@ id="contact-email"
                   </div>
                 </div>
                 </div>
-                {/* Row 4: Message (textarea) */}
                 <div
                   className={contactFormVisible ? 'contact-form-row-slide-up' : 'opacity-0'}
                   style={{ animationDelay: contactFormVisible ? '0.46s' : undefined, animationFillMode: 'both' }}
                 >
                 <div>
                   <label htmlFor="contact-project" className="block text-base font-medium mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                    What&apos;s on your mind?
+                    {c.form.messageLabel}
                   </label>
                   <textarea
                     id="contact-project"
                     name="projectDescription"
-                    placeholder="Drop us a line, ask a question, or just say hi..."
+                    placeholder={c.form.messagePlaceholder}
                     value={formData.projectDescription}
                     onChange={handleInputChange}
                     rows={5}
@@ -646,7 +562,6 @@ id="contact-email"
                   )}
                 </div>
                   </div>
-                {/* Submit: left-aligned, larger */}
                 <div
                   className={contactFormVisible ? 'contact-form-row-slide-up' : 'opacity-0'}
                   style={{ animationDelay: contactFormVisible ? '0.58s' : undefined, animationFillMode: 'both' }}
@@ -668,7 +583,7 @@ id="contact-email"
                       fontFamily: 'var(--font-kollektif)'
                     }}
                   >
-                    <span className="relative z-10">{isSubmitting ? 'Sending...' : 'Submit'}</span>
+                    <span className="relative z-10">{isSubmitting ? c.form.submittingLabel : c.form.submitLabel}</span>
                 </button>
                 </div>
                 </div>
@@ -681,7 +596,6 @@ id="contact-email"
         </div>
       </section>
 
-      {/* FAQ Section - green (olive), socials underneath inside green */}
       <section
         id="faq"
         ref={faqSectionRef}
@@ -694,13 +608,13 @@ id="contact-email"
               className="text-3xl lg:text-4xl font-bold"
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-cream)' }}
             >
-              Got Any Questions?
+              {c.faq.heading}
             </h2>
             <p
               className="text-lg lg:text-xl mt-1"
               style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)', opacity: 0.9 }}
             >
-              We&apos;ve got answers.
+              {c.faq.subheading}
             </p>
           </div>
           <div className={`space-y-12 animate-on-scroll fade-up ${faqInView ? 'visible' : ''}`} style={{ transitionDuration: '0.6s', transitionDelay: '0.2s' }}>
@@ -724,14 +638,14 @@ id="contact-email"
                     {section.faqs.map((faq, faqIdx) => {
                       const globalIndex = globalOffset + faqIdx
                       const isOpen = openFAQs.includes(globalIndex)
-                      const t = faqScrollY * 0.02 + globalIndex * 0.6
+                      const waveT = faqScrollY * 0.02 + globalIndex * 0.6
                       const i = globalIndex
                       const floatX = 0
                       const floatY =
-                        Math.cos(t * 0.18 + i * 0.9) * 3 +
-                        Math.sin(t * 0.1 + i * 1.3) * 1.5
+                        Math.cos(waveT * 0.18 + i * 0.9) * 3 +
+                        Math.sin(waveT * 0.1 + i * 1.3) * 1.5
                       const baseTilt = [1.15, -0.7, 0.9, -1.3, 0.55, -0.95, 1.35, -0.5, 0.8, -1.1, 1.0][i % 11]
-                      const floatRotate = baseTilt + Math.sin(t * 0.12 + i * 1.2) * 0.25
+                      const floatRotate = baseTilt + Math.sin(waveT * 0.12 + i * 1.2) * 0.25
                       return (
                         <div
                           key={`${section.title}-${faqIdx}`}
@@ -750,7 +664,7 @@ id="contact-email"
                           >
                             <span
                               className="text-sm lg:text-base font-semibold flex-1 min-w-0"
-                style={{ 
+                style={{
                                 fontFamily: 'var(--font-leiko)',
                   color: 'var(--color-brown-dark)'
                 }}
@@ -778,8 +692,8 @@ id="contact-email"
                             <div className="px-3.5 pb-3.5 lg:px-5 lg:pb-5 pt-0">
                               <p
                                 className="text-sm lg:text-base leading-relaxed whitespace-pre-line"
-                style={{ 
-                  fontFamily: 'var(--font-kollektif)', 
+                style={{
+                  fontFamily: 'var(--font-kollektif)',
                   color: 'var(--color-brown-medium)',
                   lineHeight: '1.7'
                 }}
@@ -797,7 +711,6 @@ id="contact-email"
             })}
             </div>
 
-          {/* Socials - underneath FAQ, inside green section */}
           <div
             ref={socialsRef}
             className="mt-12 lg:mt-16 pt-10 lg:pt-12 flex flex-col items-center gap-6 text-center"
@@ -807,7 +720,7 @@ id="contact-email"
               className={`text-3xl lg:text-5xl font-bold italic max-w-4xl leading-tight animate-on-scroll fade-up ${socialsInView ? 'visible' : ''}`}
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-pink-medium)', transitionDuration: '0.5s', transitionDelay: '0s' }}
             >
-              We&apos;re here, there, a bit everywhere!
+              {c.socialsHeading}
             </h2>
             <div className="flex gap-5 flex-shrink-0 justify-center flex-wrap">
                   <span className={`inline-block ${socialsInView ? 'socials-logos-pop' : 'opacity-0'}`} style={{ animationDelay: socialsInView ? '0.35s' : undefined, animationFillMode: 'both' }}>

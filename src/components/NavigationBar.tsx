@@ -398,11 +398,7 @@ export default function NavigationBar() {
               />
             </span>
             <span 
-              className={`font-bold italic truncate ${
-                locale === 'fr'
-                  ? 'hidden md:inline text-xl lg:text-2xl'
-                  : 'text-lg sm:text-xl lg:text-2xl'
-              }`}
+              className="hidden md:inline font-bold italic truncate text-xl lg:text-2xl"
               style={{ 
                 fontFamily: 'var(--font-vintage-stylist)', 
                 color: navColors.text,

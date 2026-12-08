@@ -6,8 +6,21 @@ import { useEffect, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useSiteLocale } from '@/lib/siteLocale'
 
+function withBold(text: string) {
+  const parts = text.split(/(\*\*.*?\*\*)/g)
+  return parts.map((part, idx) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={idx}>{part.slice(2, -2)}</strong>
+    ) : (
+      <span key={idx}>{part}</span>
+    )
+  )
+}
+
 export default function ClubInfo() {
-  const { t } = useSiteLocale()
+  const { locale, t } = useSiteLocale()
+  const c = t.clubInfo
+  const isFr = locale === 'fr'
   const [isVisible, setIsVisible] = useState(false)
   const [ideaFormData, setIdeaFormData] = useState({
     name: '',
@@ -195,7 +208,8 @@ export default function ClubInfo() {
     const content = foundersContentRef.current
     if (!content) return
     const sync = () => {
-      const extraPad = window.innerWidth < 768 ? 88 : window.innerWidth < 1024 ? 96 : 48
+      // Same breathing room under founder blobs for EN + FR
+      const extraPad = window.innerWidth < 768 ? 88 : window.innerWidth < 1024 ? 96 : 138
       setFoundersContentH(Math.ceil(content.getBoundingClientRect().height + extraPad))
     }
     sync()
@@ -243,15 +257,15 @@ export default function ClubInfo() {
     // Custom validation
     const errors: { [key: string]: string } = {}
     if (!ideaFormData.name.trim()) {
-      errors.name = 'Please enter your name'
+      errors.name = c.ideas.errors.nameRequired
     }
     if (!ideaFormData.email.trim()) {
-      errors.email = 'Please enter your email'
+      errors.email = c.ideas.errors.emailRequired
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ideaFormData.email)) {
-      errors.email = 'Please enter a valid email address'
+      errors.email = c.ideas.errors.emailInvalid
     }
     if (!ideaFormData.message.trim()) {
-      errors.message = 'Please share your idea'
+      errors.message = c.ideas.errors.messageRequired
     }
 
     if (Object.keys(errors).length > 0) {
@@ -280,11 +294,11 @@ export default function ClubInfo() {
         setIdeaFormData({ name: '', email: '', message: '' })
         setTimeout(() => setIdeaSubmitSuccess(false), 5000)
       } else {
-        setIdeaSubmitError(data.error || 'Failed to send message. Please try again.')
+        setIdeaSubmitError(data.error || c.ideas.errors.sendFailed)
       }
     } catch (error) {
       console.error('Error submitting idea:', error)
-      setIdeaSubmitError('An error occurred. Please try again later.')
+      setIdeaSubmitError(c.ideas.errors.generic)
     } finally {
       setIsSubmittingIdea(false)
     }
@@ -311,17 +325,18 @@ export default function ClubInfo() {
   const founderStories = [
     {
       key: 'julia' as const,
-      name: 'Julia',
-      sample:
-        '“My connection to senior care began at an early age through time spent in long-term care homes, where I visited family members and formed relationships with residents through music, games, and conversation.\n\nWhile volunteering in community centres during the COVID-19 pandemic, as social isolation deepened for many older adults, it became increasingly clear to me that many seniors were left without consistent support. This experience revealed a meaningful gap and a powerful opportunity for youth to engage, contribute, and help build more equitable and accessible care for older adults.”'
+      name: c.founders.julia.name,
+      title: c.founders.julia.title,
+      sample: c.founders.julia.sample,
     },
     {
       key: 'peter' as const,
-      name: 'Peter',
-      sample:
-        '“Youth4Elders began for me with a simple video call with my grandparents. They were struggling with a few issues with their phones and tablets, so I spent about an hour helping them adjust phone settings and learn how to better use their device. What started as a small act of support quickly became something more meaningful.\n\nThat call made me realize that many older adults face unique challenges in today’s fast-moving society. Too often, they are left without the guidance or education needed to navigate everyday tools we take for granted. Reflecting on my own community, I began to wonder how many other elders had the same questions as my grandparents but felt hesitant to ask, didn’t know who to turn to, or lacked access to help altogether.\n\nEventually this reflection inspired me to take the steps in the creation of Youth4Elders with my co-president Julia. In hopes to organize change with our peers and create something that had a long-lasting interpersonal impact on the local communities in Ottawa.”'
-    }
+      name: c.founders.peter.name,
+      title: c.founders.peter.title,
+      sample: c.founders.peter.sample,
+    },
   ]
+
 
   return (
     <main className="min-h-screen club-info-page-tablet-lock" style={{ background: 'var(--color-cream)' }}>
@@ -458,10 +473,10 @@ export default function ClubInfo() {
             zIndex: 3,
             pointerEvents: 'auto',
             overflow: 'hidden',
-            paddingBottom: isMobileFounders ? '3.5rem' : isTabletFounders ? '5rem' : undefined,
+            paddingBottom: isMobileFounders ? '3.5rem' : isTabletFounders ? '5rem' : '6rem',
           }}
         >
-          <div ref={foundersContentRef} className="max-w-6xl mx-auto px-5 md:px-8 md:pr-14 lg:px-12 lg:pr-12 relative pt-8 md:pt-14 lg:pt-[18vh] pb-10 md:pb-20 lg:pb-0" style={{ overflow: 'visible' }}>
+          <div ref={foundersContentRef} className="max-w-6xl mx-auto px-5 md:px-8 md:pr-14 lg:px-12 lg:pr-12 relative pt-8 md:pt-14 lg:pt-[18vh] pb-10 md:pb-20 lg:pb-24" style={{ overflow: 'visible' }}>
             <div className="relative z-20 mb-6 md:mb-8 lg:mb-12">
               <p 
                 className="text-sm md:text-base uppercase tracking-widest mb-3"
@@ -471,13 +486,13 @@ export default function ClubInfo() {
                   letterSpacing: '0.2em',
                 }}
               >
-                <span style={{ color: 'var(--color-cream)' }}>Our story</span>
+                <span style={{ color: 'var(--color-cream)' }}>{c.storyEyebrow}</span>
               </p>
               <h2 
                 className="text-4xl md:text-5xl lg:text-6xl font-bold italic"
                 style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-cream)' }}
               >
-                Founders
+                {c.storyTitle}
               </h2>
             </div>
 
@@ -489,11 +504,11 @@ export default function ClubInfo() {
                   style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-cream)', opacity: 0.92, fontStyle: 'italic', borderLeft: '3px solid var(--color-cream)', paddingLeft: '20px' }}
                   >
                   <p className="mb-4">
-                    We started Youth 4 Elders because we care deeply about bringing generations together.
+                    {c.storyP1}
                   </p>
 
                   <p>
-                    For us, senior care has always felt personal—growing up visiting family in long-term care, playing games and making music with residents, or sitting with our grandparents while they struggled with a phone or tablet. During the COVID-19 pandemic, we felt how lonely so many older adults had become, and it hurt us to see them left without consistent support. We knew then that we wanted to do something about it—to create a space where youth like us could show up, connect, and help older adults feel less alone.
+                    {c.storyP2}
                   </p>
                 </blockquote>
 
@@ -555,7 +570,7 @@ export default function ClubInfo() {
                   className="text-xs md:text-sm lg:text-base uppercase tracking-widest mb-2"
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive-light)', letterSpacing: '0.2em' }}
                 >
-                  Founder goals
+                  {c.founderGoalsLabel}
                 </p>
                 <div className="h-[2px] w-20 mt-4" style={{ background: 'var(--color-olive-light)' }} />
               </div>
@@ -564,7 +579,7 @@ export default function ClubInfo() {
                 className="text-xs md:text-base lg:text-xl leading-relaxed w-full pr-0"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive-light)' }}
               >
-                We connect youth and seniors through tech help, education, and one‑on‑one engagement—building confidence on both sides and empowering youth with leadership and community responsibility. Our focus is older adults in senior homes and those facing isolation, through workshops, companionship, and support for care communities.
+                {c.founderGoalsBody}
               </p>
 
             </div>
@@ -575,13 +590,13 @@ export default function ClubInfo() {
                   className="text-3xl md:text-4xl lg:text-5xl font-semibold italic"
                   style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-cream)' }}
                 >
-                  Founder Perspectives
+                  {c.perspectivesTitle}
                 </p>
                 <p
-                  className="text-sm md:text-lg lg:text-2xl whitespace-nowrap"
+                  className="text-sm md:text-lg lg:text-2xl px-2"
                   style={{ fontFamily: 'var(--font-leiko)', color: 'rgba(251, 247, 232, 0.85)' }}
                 >
-                  Hear our founders in their own words.
+                  {c.perspectivesSubtitle}
                 </p>
               </div>
 
@@ -644,12 +659,13 @@ export default function ClubInfo() {
                         className="text-xs md:text-sm uppercase tracking-widest"
                         style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}
                       >
-                        Open my story
+                        {c.openStory}
                       </span>
                     </div>
                   </button>
                 ))}
               </div>
+              <div className="hidden lg:block lg:h-16" aria-hidden />
             </div>
 
             {founderStoryOpen && typeof document !== 'undefined' && createPortal(
@@ -692,7 +708,7 @@ export default function ClubInfo() {
                         setIsClosingFounderStory(false)
                       }, 280)
                     }}
-                    aria-label="Close story"
+                    aria-label={c.closeStory}
                   >
                     ✕
                   </button>
@@ -705,7 +721,7 @@ export default function ClubInfo() {
                             className="text-[10px] md:text-xs lg:text-sm uppercase tracking-widest mb-2 md:mb-3 lg:mb-4 pr-8"
                             style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}
                           >
-                            {item.name}&rsquo;s story
+                            {c.storyOf.replace('{name}', item.name)}
                           </p>
                           <div className="mb-3 md:mb-4 lg:mb-6 flex justify-center">
                             <div className="relative w-20 h-20 md:w-28 md:h-28 lg:w-52 lg:h-52">
@@ -725,7 +741,7 @@ export default function ClubInfo() {
                             className="text-xl md:text-2xl lg:text-4xl font-semibold mb-3 md:mb-3 lg:mb-5"
                             style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
                           >
-                            {item.key === 'julia' ? 'Music, Care, and Connection' : 'A Call That Sparked a Movement'}
+                            {item.title}
                           </h3>
                           <p
                             className="text-xs md:text-sm lg:text-lg leading-snug md:leading-relaxed whitespace-pre-line"
@@ -781,25 +797,31 @@ export default function ClubInfo() {
       {/* Our Mission — inspo: centered headline + overlapping image & soft pink card per block */}
       <section className="pt-28 pb-20 md:pt-36 md:pb-28" style={{ background: 'var(--color-cream)' }}>
         <div className="max-w-7xl mx-auto px-3 md:px-4 lg:px-5">
-          <header className="text-center mb-16 md:mb-40 pt-4 md:pt-6">
+          <header className="text-center flex flex-col items-center mb-16 md:mb-40 pt-4 md:pt-6 px-2 md:px-6 lg:px-10">
             <h2
               ref={missionHeaderRef}
-              className="text-[1.85rem] sm:text-4xl md:text-6xl lg:text-6xl xl:text-7xl font-bold max-w-4xl mx-auto leading-snug md:leading-tight mb-6 md:mb-8 px-2"
+              className={`text-center text-[1.85rem] sm:text-4xl md:text-6xl lg:text-6xl xl:text-7xl font-bold w-full mx-auto leading-snug md:leading-tight mb-6 md:mb-8 px-2 ${
+                isFr ? 'max-w-5xl xl:max-w-6xl' : 'max-w-4xl'
+              }`}
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
             >
               <span
-                className={missionTitleVisible ? 'word-fade-in-up-blur-slow' : ''}
+                className={`block w-full text-center ${isFr ? '' : 'lg:inline lg:w-auto'} ${missionTitleVisible ? 'word-fade-in-up-blur-slow' : ''}`}
                 style={{
-                  display: 'inline-block',
                   animationDelay: missionTitleVisible ? '0s' : undefined,
                   opacity: missionTitleVisible ? undefined : 0,
                 }}
               >
-                The work we do.
+                {c.mission.workLine}
               </span>
-              <br className="lg:hidden" />
-              <span className="hidden lg:inline">{'\u00A0'}</span>
-              <span className="inline-block md:whitespace-nowrap">
+              {!isFr && <span className="hidden lg:inline">{'\u00A0'}</span>}
+              <span
+                className={`flex justify-center items-baseline w-full ${
+                  isFr
+                    ? 'flex-wrap lg:flex-nowrap lg:whitespace-nowrap'
+                    : 'flex-wrap lg:inline-flex lg:w-auto lg:flex-nowrap lg:whitespace-nowrap'
+                }`}
+              >
                 <span
                   className={missionTitleVisible ? 'word-fade-in-up-blur-slow' : ''}
                   style={{
@@ -808,7 +830,7 @@ export default function ClubInfo() {
                     opacity: missionTitleVisible ? undefined : 0,
                   }}
                 >
-                  The{' '}
+                  {c.mission.differencePrefix}{' '}
                 </span>
                 <span
                   className={missionTitleVisible ? 'word-fade-in-up-blur-slow' : ''}
@@ -819,7 +841,7 @@ export default function ClubInfo() {
                   }}
                 >
                   <span className="px-2 py-0.5 rounded-full" style={{ background: 'var(--color-pink-light)', boxShadow: '0 0 0 2px var(--color-pink-medium)' }}>
-                    difference
+                    {c.mission.differenceWord}
                   </span>
                 </span>
                 <span
@@ -830,13 +852,12 @@ export default function ClubInfo() {
                     opacity: missionTitleVisible ? undefined : 0,
                   }}
                 >
-                  {' '}you can make.
+                  {c.mission.differenceSuffix}
                 </span>
               </span>
             </h2>
-            <p className="text-sm md:text-lg lg:text-xl max-w-3xl mx-auto leading-relaxed mb-6 md:mb-16 px-2" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)', opacity: 0.98 }}>
-              To inspire passion among their peers —
-              all the while mobilizing youth, raising awareness, and creating meaningful impact.
+            <p className={`text-center text-sm md:text-lg lg:text-xl mx-auto leading-relaxed mb-6 md:mb-16 px-2 ${isFr ? 'max-w-4xl' : 'max-w-3xl'}`} style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)', opacity: 0.98 }}>
+              {c.mission.subtitle}
             </p>
           </header>
 
@@ -871,13 +892,13 @@ export default function ClubInfo() {
               >
                 <div className="max-w-2xl md:max-w-none lg:max-w-2xl">
                   <p className="text-xs md:text-sm lg:text-lg uppercase tracking-[0.16em] md:tracking-[0.18em] lg:tracking-[0.2em] mb-2 md:mb-2.5 lg:mb-4 font-semibold italic" style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive)' }}>
-                    What we do
+                    {c.mission.whatWeDoLabel}
                   </p>
                   <h3 className="text-2xl md:text-3xl lg:text-6xl font-bold mb-3 md:mb-3 lg:mb-6 leading-tight" style={{ fontFamily: 'var(--font-vintage-ligatures)', color: 'var(--color-pink-medium)' }}>
-                    Support that reaches every generation.
+                    {c.mission.whatWeDoTitle}
                 </h3>
                   <p className="text-sm md:text-base lg:text-xl leading-relaxed mb-0 md:mb-2 lg:mb-5" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)', opacity: 0.95 }}>
-                    The club delivers <strong>workshops, events, programs, and fundraisers</strong> designed to provide <strong>direct support</strong> to older adults and raise awareness about issues that affect seniors. Our programs and services are built on a commitment to <strong>equity and accessibility</strong>, ensuring that opportunities for connection and support remain <strong>inclusive and responsive</strong> to the diverse needs of older adults.
+                    {withBold(c.mission.whatWeDoBody)}
                 </p>
               </div>
             </div>
@@ -913,14 +934,15 @@ export default function ClubInfo() {
               >
                 <div className="max-w-2xl md:max-w-none lg:max-w-2xl">
                   <p className="text-xs md:text-sm lg:text-lg uppercase tracking-[0.16em] md:tracking-[0.18em] lg:tracking-[0.2em] mb-2 md:mb-2.5 lg:mb-4 font-semibold italic" style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive)' }}>
-                    Why get involved
+                    {c.mission.whyLabel}
                   </p>
                   <h3 className="text-2xl md:text-3xl lg:text-6xl font-bold mb-3 md:mb-3 lg:mb-6 leading-tight" style={{ fontFamily: 'var(--font-vintage-ligatures)', color: 'var(--color-pink-medium)' }}>
-                    Grow your skills. Make a real impact.
+                    {c.mission.whyTitle}
                   </h3>
                   <ul className="text-sm md:text-base lg:text-xl leading-relaxed space-y-2.5 md:space-y-3 lg:space-y-4 list-disc pl-4 md:pl-5 lg:pl-6" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)', opacity: 0.95 }}>
-                    <li>Support older adults while building <strong>transferable skills</strong>—communication, leadership, collaboration, empathy, and compassion—and form <strong>meaningful connections</strong> along the way. Skills you can use in school, work, and beyond.</li>
-                    <li>Gain <strong>professional experience</strong> that counts: <strong>volunteer hours and reference letters</strong> for school or your career, plus opportunities to build lasting <strong>professional relationships</strong> and expand your network.</li>
+                    {c.mission.whyBullets.map((bullet) => (
+                      <li key={bullet}>{withBold(bullet)}</li>
+                    ))}
                   </ul>
                 </div>
               </div>
@@ -945,19 +967,19 @@ export default function ClubInfo() {
             <span className="text-2xl md:text-3xl lg:text-6xl font-bold tabular-nums" style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-olive)' }}>
               {statPrimary.toLocaleString()}+
             </span>
-            <span className="text-[9px] md:text-xs lg:text-base uppercase tracking-[0.08em] md:tracking-[0.12em] lg:tracking-widest leading-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)', opacity: 0.95 }}>Primary participants</span>
+            <span className="text-[9px] md:text-xs lg:text-base uppercase tracking-[0.08em] md:tracking-[0.12em] lg:tracking-widest leading-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)', opacity: 0.95 }}>{c.stats.primary}</span>
           </div>
           <div className="flex flex-col items-center gap-1 md:gap-1.5 lg:gap-2 min-w-0">
             <span className="text-2xl md:text-3xl lg:text-6xl font-bold tabular-nums" style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-olive)' }}>
               {statCommunity.toLocaleString()}+
             </span>
-            <span className="text-[9px] md:text-xs lg:text-base uppercase tracking-[0.08em] md:tracking-[0.12em] lg:tracking-widest leading-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)', opacity: 0.95 }}>Community &amp; public impact</span>
+            <span className="text-[9px] md:text-xs lg:text-base uppercase tracking-[0.08em] md:tracking-[0.12em] lg:tracking-widest leading-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)', opacity: 0.95 }}>{c.stats.community}</span>
           </div>
           <div className="flex flex-col items-center gap-1 md:gap-1.5 lg:gap-2 min-w-0">
             <span className="text-2xl md:text-3xl lg:text-6xl font-bold tabular-nums" style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-olive)' }}>
               {statStudent}%
             </span>
-            <span className="text-[9px] md:text-xs lg:text-base uppercase tracking-[0.08em] md:tracking-[0.12em] lg:tracking-widest leading-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)', opacity: 0.95 }}>Student-led</span>
+            <span className="text-[9px] md:text-xs lg:text-base uppercase tracking-[0.08em] md:tracking-[0.12em] lg:tracking-widest leading-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)', opacity: 0.95 }}>{c.stats.student}</span>
           </div>
         </div>
       </section>
@@ -1020,7 +1042,9 @@ export default function ClubInfo() {
           {/* Meet the team — desktop left overlay, mobile centered pill */}
           <Link
             href="/team"
-            className={`meet-the-team-mobile-pill group absolute z-[30] inline-flex items-center gap-1.5 md:gap-2 font-semibold tracking-widest whitespace-nowrap transition-all duration-300 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2.5 text-xs shadow-md border-2 md:left-[42%] md:top-[6%] lg:left-[16%] lg:top-[22%] md:translate-x-0 md:translate-y-0 md:rounded-none md:px-0 md:py-0 md:text-base md:shadow-none md:border-0 md:bg-transparent ${collageRevealed ? 'collage-scroll-reveal' : ''}`}
+            className={`meet-the-team-mobile-pill group absolute z-[30] inline-flex items-center gap-1.5 md:gap-2 font-semibold tracking-widest whitespace-nowrap transition-all duration-300 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full px-5 py-2.5 text-xs shadow-md border-2 md:top-[6%] lg:left-[16%] lg:top-[22%] md:translate-x-0 md:translate-y-0 md:rounded-none md:px-0 md:py-0 md:text-base md:shadow-none md:border-0 md:bg-transparent ${
+              isFr ? 'md:left-[34%]' : 'md:left-[42%]'
+            } ${collageRevealed ? 'collage-scroll-reveal' : ''}`}
             style={{
               fontFamily: 'var(--font-kollektif)',
               color: 'var(--color-brown-dark)',
@@ -1029,7 +1053,7 @@ export default function ClubInfo() {
               animationDelay: collageRevealed ? `${COLLAGE_DELAYS[6]}s` : undefined,
             }}
           >
-            <span>MEET THE TEAM</span>
+            <span>{c.meetTheTeam}</span>
             <svg className="w-3.5 h-3.5 md:w-4 md:h-4 transition-transform duration-300 group-hover:translate-x-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
             <span className="hidden md:block absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full" style={{ background: 'var(--color-brown-dark)' }} />
           </Link>
@@ -1093,7 +1117,7 @@ export default function ClubInfo() {
               {ideaSubmitSuccess && (
                 <div className="py-10 text-left">
                   <p className="text-lg font-medium" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}>
-                    Got it — we got your idea and we We’ll be in touch!
+                    {c.ideas.success}
                   </p>
                 </div>
               )}
@@ -1103,7 +1127,7 @@ export default function ClubInfo() {
                   <div className="space-y-4 md:space-y-3 lg:space-y-4">
                     <div>
                       <label htmlFor="idea-name" className="block text-sm md:text-xs lg:text-sm font-semibold mb-2 md:mb-1.5 lg:mb-2 uppercase tracking-wider" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}>
-                        Name
+                        {c.ideas.nameLabel}
                       </label>
                       <input
                         id="idea-name"
@@ -1111,7 +1135,7 @@ export default function ClubInfo() {
                         name="name"
                         value={ideaFormData.name}
                         onChange={handleIdeaInputChange}
-                        placeholder="e.g. Jane Smith"
+                        placeholder={c.ideas.namePlaceholder}
                         className="idea-form-field w-full px-3.5 py-3 md:px-3.5 md:py-2.5 lg:px-5 lg:py-4 text-sm md:text-base lg:text-lg rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--color-pink-medium)] transition-colors"
                         style={{ background: 'var(--color-cream)', borderColor: fieldErrors.name ? 'var(--color-error)' : 'var(--color-olive)', color: 'var(--color-olive)', fontFamily: 'var(--font-kollektif)' }}
                       />
@@ -1121,7 +1145,7 @@ export default function ClubInfo() {
                     </div>
                     <div>
                       <label htmlFor="idea-email" className="block text-sm md:text-xs lg:text-sm font-semibold mb-2 md:mb-1.5 lg:mb-2 uppercase tracking-wider" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}>
-                        Email
+                        {c.ideas.emailLabel}
                       </label>
                       <input
                         id="idea-email"
@@ -1129,7 +1153,7 @@ export default function ClubInfo() {
                         name="email"
                         value={ideaFormData.email}
                         onChange={handleIdeaInputChange}
-                        placeholder="e.g. jane@example.com"
+                        placeholder={c.ideas.emailPlaceholder}
                         className="idea-form-field w-full px-3.5 py-3 md:px-3.5 md:py-2.5 lg:px-5 lg:py-4 text-sm md:text-base lg:text-lg rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--color-pink-medium)] transition-colors"
                         style={{ background: 'var(--color-cream)', borderColor: fieldErrors.email ? 'var(--color-error)' : 'var(--color-olive)', color: 'var(--color-olive)', fontFamily: 'var(--font-kollektif)' }}
                       />
@@ -1139,14 +1163,14 @@ export default function ClubInfo() {
                     </div>
                     <div>
                       <label htmlFor="idea-message" className="block text-sm md:text-xs lg:text-sm font-semibold mb-2 md:mb-1.5 lg:mb-2 uppercase tracking-wider" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}>
-                        Your idea
+                        {c.ideas.messageLabel}
                       </label>
                       <textarea
                         id="idea-message"
                         name="message"
                         value={ideaFormData.message}
                         onChange={handleIdeaInputChange}
-                        placeholder="Tell us about your program or event idea..."
+                        placeholder={c.ideas.messagePlaceholder}
                         rows={5}
                         className="idea-form-field w-full px-3.5 py-3 md:px-3.5 md:py-2.5 lg:px-5 lg:py-4 text-sm md:text-base lg:text-lg rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--color-pink-medium)] transition-colors resize-none md:min-h-[6.75rem] md:max-h-[6.75rem] lg:min-h-0 lg:max-h-none"
                         style={{ background: 'var(--color-cream)', borderColor: fieldErrors.message ? 'var(--color-error)' : 'var(--color-olive)', color: 'var(--color-olive)', fontFamily: 'var(--font-kollektif)' }}
@@ -1168,7 +1192,7 @@ export default function ClubInfo() {
                     className="idea-submit-btn mt-5 md:mt-3.5 lg:mt-6 w-full py-3 md:py-2.5 lg:py-3.5 rounded-xl font-semibold text-sm md:text-sm lg:text-base uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed border-2"
                     style={{ background: 'var(--color-olive)', color: 'var(--color-cream)', fontFamily: 'var(--font-kollektif)', borderColor: 'var(--color-olive)' }}
                   >
-                    {isSubmittingIdea ? 'Sending...' : 'Send your idea'}
+                    {isSubmittingIdea ? c.ideas.submitting : c.ideas.submit}
                   </button>
                 </form>
               )}
@@ -1178,10 +1202,10 @@ export default function ClubInfo() {
           {/* Copy — right */}
           <div className="order-1 md:order-2 text-left md:text-right">
             <h3 className="text-3xl md:text-5xl lg:text-6xl font-bold uppercase mb-6 md:mb-10 flex flex-wrap items-center justify-start md:justify-end gap-x-3 gap-y-1" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)', letterSpacing: '0.08em' }}>
-              Ideas Welcome
+              {c.ideas.title}
             </h3>
             <p className="text-base md:text-lg lg:text-xl leading-relaxed mb-4 md:mb-6" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)', opacity: 0.9, lineHeight: 1.7 }}>
-              Got a program or event idea? We’d love to hear it. We team up with partners to shape initiatives that fit your goals, your residents’ interests, and what works on the ground.
+              {c.ideas.body}
             </p>
             <p className="text-sm md:text-sm lg:text-lg leading-relaxed" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)', lineHeight: 1.7 }}>
               <span
@@ -1192,7 +1216,7 @@ export default function ClubInfo() {
                   WebkitBoxDecorationBreak: 'clone',
                 }}
               >
-                Drop your idea below and let’s make something great.
+                {c.ideas.highlight}
               </span>
             </p>
           </div>
@@ -1218,19 +1242,19 @@ export default function ClubInfo() {
                   className="text-3xl md:text-4xl lg:text-6xl xl:text-7xl font-bold italic mb-3 md:mb-3 lg:mb-4 leading-tight"
                   style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-cream)' }}
                 >
-                  Programs & Services
+                  {c.programs.title}
                 </h2>
                 <p
                   className="text-sm md:text-base lg:text-lg leading-relaxed"
                   style={{ fontFamily: 'var(--font-leiko)', color: 'rgba(234, 225, 203, 0.9)' }}
                 >
-                  Programs may include the following. All programs are adaptable to meet the specific needs of each partner organization.
+                  {c.programs.intro}
                 </p>
                 <p
                   className="text-sm md:text-base lg:text-lg leading-relaxed mt-3 md:mt-3 lg:mt-4 mb-4 md:mb-4 lg:mb-6"
                   style={{ fontFamily: 'var(--font-leiko)', color: 'rgba(234, 225, 203, 0.9)' }}
                 >
-                  We run workshops, sessions, and community events throughout the year—see past events for examples of what we do.
+                  {c.programs.intro2}
                 </p>
                 <div className="mt-4 md:mt-4 lg:mt-6">
                   <Link
@@ -1241,7 +1265,7 @@ export default function ClubInfo() {
                       fontFamily: 'var(--font-kollektif)',
                     }}
                   >
-                    <span>See Past Events</span>
+                    <span>{c.programs.seePast}</span>
                     <svg
                       className="w-4 h-4 md:w-4 md:h-4 lg:w-5 lg:h-5 transition-transform duration-300 group-hover:translate-x-2"
                       fill="none"
@@ -1264,17 +1288,10 @@ export default function ClubInfo() {
                   className="text-[10px] md:text-xs lg:text-sm uppercase tracking-widest mb-3 md:mb-4 lg:mb-6"
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'rgba(234, 225, 203, 0.85)', letterSpacing: '0.2em' }}
                 >
-                  Programs may include:
+                  {c.programs.mayInclude}
                 </p>
                 <div className="space-y-0">
-                  {[
-                    'One-on-one or group technology literacy support',
-                    'Social engagement and companionship initiatives',
-                    'Educational workshops (digital safety, communication tools)',
-                    'Health and Wellness workshops',
-                    'Community events and intergenerational activities',
-                    'Youth-led active living programs',
-                  ].map((item, index) => (
+                  {c.programs.items.map((item, index) => (
                     <div
                       key={item}
                       className="flex items-start gap-3 md:gap-4 lg:gap-6 py-3 md:py-3.5 lg:py-6"
@@ -1306,49 +1323,33 @@ export default function ClubInfo() {
         <div className="w-full mx-auto px-6 md:px-10 max-w-6xl">
           <header className={`mb-6 md:mb-12 text-center max-w-2xl mx-auto animate-on-scroll fade-up ${testimoniesInView ? 'visible' : ''}`} style={{ transitionDuration: '0.6s' }}>
             <h2 className="text-3xl md:text-5xl lg:text-6xl xl:text-7xl font-bold italic tracking-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-              Testimonies
+              {c.testimonies.title}
             </h2>
             <p className="mt-2 md:mt-3 text-sm md:text-lg leading-relaxed" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-dark)', opacity: 0.88 }}>
-              Voices from elders, volunteers, and partners—short reflections on the comfort, connection, and impact of our work, in their own words.
+              {c.testimonies.subtitle}
             </p>
           </header>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5 lg:gap-6 md:items-stretch">
+            {c.testimonies.items.map((item, idx) => (
             <div
+              key={item.attribution}
               className={`min-h-0 md:min-h-0 md:h-full lg:min-h-[240px] flex flex-col justify-center p-4 md:p-5 lg:p-8 text-center rounded-none border-4 md:border-[5px] lg:border-[6px] border-dotted animate-on-scroll fade-up ${testimoniesInView ? 'visible' : ''}`}
-              style={{ background: 'var(--color-olive)', borderColor: 'var(--color-cream)', transitionDuration: '0.6s', transitionDelay: '0.25s' }}
+              style={{
+                background: idx === 1 ? 'var(--color-brown-dark)' : 'var(--color-olive)',
+                borderColor: 'var(--color-cream)',
+                transitionDuration: '0.6s',
+                transitionDelay: `${0.25 + idx * 0.15}s`,
+              }}
             >
               <blockquote className="text-sm md:text-sm lg:text-lg leading-relaxed mb-2 md:mb-2 lg:mb-3" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-cream)' }}>
-                &ldquo;The tech support sessions have been a lifesaver. The students are so patient and kind, and I finally feel confident using my tablet.&rdquo;
+                {item.quote}
               </blockquote>
               <p className="text-xs md:text-xs lg:text-sm font-medium" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)', opacity: 0.9 }}>
-                — Margaret, 72 · Elder
+                {item.attribution}
               </p>
             </div>
-
-            <div
-              className={`min-h-0 md:min-h-0 md:h-full lg:min-h-[240px] flex flex-col justify-center p-4 md:p-5 lg:p-8 text-center rounded-none border-4 md:border-[5px] lg:border-[6px] border-dotted animate-on-scroll fade-up ${testimoniesInView ? 'visible' : ''}`}
-              style={{ background: 'var(--color-brown-dark)', borderColor: 'var(--color-cream)', transitionDuration: '0.6s', transitionDelay: '0.4s' }}
-            >
-              <blockquote className="text-sm md:text-sm lg:text-lg leading-relaxed mb-2 md:mb-2 lg:mb-3" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-cream)' }}>
-                &ldquo;Volunteering here has been one of the most rewarding experiences of my university years. The connections I&apos;ve made are genuine and meaningful.&rdquo;
-              </blockquote>
-              <p className="text-xs md:text-xs lg:text-sm font-medium" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)', opacity: 0.9 }}>
-                — Sarah · Student Volunteer
-              </p>
-            </div>
-
-            <div
-              className={`min-h-0 md:min-h-0 md:h-full lg:min-h-[240px] flex flex-col justify-center p-4 md:p-5 lg:p-8 text-center rounded-none border-4 md:border-[5px] lg:border-[6px] border-dotted animate-on-scroll fade-up ${testimoniesInView ? 'visible' : ''}`}
-              style={{ background: 'var(--color-olive)', borderColor: 'var(--color-cream)', transitionDuration: '0.6s', transitionDelay: '0.55s' }}
-            >
-              <blockquote className="text-sm md:text-sm lg:text-lg leading-relaxed mb-2 md:mb-2 lg:mb-3" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-cream)' }}>
-                &ldquo;The workshops and visits have brought so much joy to our residents. Youth 4 Elders has become a highlight of our programming.&rdquo;
-              </blockquote>
-              <p className="text-xs md:text-xs lg:text-sm font-medium" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)', opacity: 0.9 }}>
-                — Care home partner
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
