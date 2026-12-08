@@ -12,6 +12,7 @@ import {
 } from 'react'
 import PastGalleryView from './PastGalleryView'
 import { clearGalleryParents, galleryHref } from './galleryNav'
+import { clearGalleryBodyClasses, syncPageBackground } from '@/lib/pageBackground'
 
 const SWIPE_MS = 900
 const EXIT_MS = 700
@@ -47,12 +48,14 @@ export function MemorySheetProvider({ children }: { children: ReactNode }) {
   sheetIdRef.current = sheetId
 
   const finishClose = useCallback(() => {
-    document.body.classList.remove('past-gallery-sheet-open')
+    clearGalleryBodyClasses()
     setSheetId(null)
     setOpen(false)
     setExiting(false)
     setContentReady(false)
     closingRef.current = false
+    // Sheet used pushState — force past-events olive (not leftover burgundy)
+    syncPageBackground('/events/past', true)
   }, [])
 
   const beginClose = useCallback(
@@ -119,6 +122,13 @@ export function MemorySheetProvider({ children }: { children: ReactNode }) {
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [finishClose])
+
+  // Footer / soft nav can leave the past layout without closeToPast — don't leave burgundy flags
+  useEffect(() => {
+    return () => {
+      clearGalleryBodyClasses()
+    }
+  }, [])
 
   const handleNavigate = useCallback(
     (href: string) => {

@@ -19,38 +19,21 @@
   top: 0;
 }
 
-/* Phone: clip page overflow so collage/blobs can't swipe sideways */
-@media (max-width: 767px) {
-  html:has(body.club-info-page),
-  body.club-info-page {
-    overflow-x: clip;
-  }
-
-  body.club-info-page #site-root,
-  body.club-info-page #site-root > main {
-    overflow: visible;
-  }
+/* All sizes (incl. iPad landscape / laptop): no sideways swipe; keep sticky roll working */
+html:has(body.club-info-page),
+body.club-info-page {
+  overflow-x: clip;
 }
 
-/* Tablet: lock sideways swipe without breaking sticky roll-up */
-@media (min-width: 768px) and (max-width: 1023px) {
-  html:has(body.club-info-page),
-  body.club-info-page {
-    overflow-x: clip;
-    overscroll-behavior-x: none;
-  }
+body.club-info-page #site-root,
+body.club-info-page #site-root > main {
+  /* visible so sticky hero/founders roll still works */
+  overflow: visible;
+  max-width: 100%;
+}
 
-  body.club-info-page #site-root,
-  body.club-info-page #site-root > main {
-    overflow: visible;
-    max-width: 100vw;
-  }
-
-  .club-info-page-tablet-lock {
-    max-width: 100vw;
-    overscroll-behavior-x: none;
-    touch-action: pan-y;
-  }
+.club-info-page-tablet-lock {
+  max-width: 100%;
 }
 
 /* Ideas Welcome — pink highlight band */

@@ -281,7 +281,7 @@ export default function Home() {
   }
 
   // Hover lift is desktop-only (tablet/phone show details always via CSS)
-  const eventHoverEnabled = () => typeof window !== 'undefined' && window.innerWidth >= 1024
+  const eventHoverEnabled = () => typeof window !== 'undefined' && window.innerWidth >= 1280
 
   const expandEventCard = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!eventHoverEnabled()) return

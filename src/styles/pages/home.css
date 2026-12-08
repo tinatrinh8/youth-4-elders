@@ -88,7 +88,7 @@
 }
 
 /* Connect banner — slightly smaller on tablet */
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1279px) {
   .home-connect-card {
     max-width: 22.5rem !important;
     padding: 2rem 1.5rem 1.65rem !important;
@@ -178,10 +178,10 @@
   will-change: auto;
 }
 
-/* ========== Homepage: phone + tablet only (desktop lg+ untouched) ========== */
+/* ========== Homepage: phone + tablet (incl. 1024 / iPad landscape); desktop from xl 1280+ ========== */
 
 /* Desktop hero sizing (matches previous inline layout) */
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .home-page .home-hero {
     height: 120vh;
     min-height: 120vh;
@@ -668,34 +668,35 @@
   }
 }
 
-/* Tablet: same layout as desktop, smaller scale — locked inside the screen frame */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* Tablet + iPad landscape (≤1279): framed layout — desktop styles start at 1280 */
+@media (min-width: 768px) and (max-width: 1279px) {
   html:has(body.home-page-active),
   body.home-page-active {
     overflow-x: clip !important;
-    max-width: 100vw;
+    max-width: 100%;
     width: 100%;
     overscroll-behavior-x: none;
     touch-action: pan-y;
   }
 
-  /* Don't clip #site-root/main — that breaks position:fixed parallax on iPad */
+  /* Clip horizontal bleed; parallax stickers stay inside .home-get-involved */
   body.home-page-active #site-root,
   body.home-page-active #site-root > main {
-    max-width: 100vw !important;
+    max-width: 100% !important;
     width: 100% !important;
-    overflow-x: visible !important;
+    overflow-x: clip !important;
   }
 
   .home-page {
-    overflow-x: visible;
+    overflow-x: clip;
     width: 100%;
-    max-width: 100vw;
+    max-width: 100%;
     box-sizing: border-box;
+    touch-action: pan-y;
   }
 
   .home-page > *:not(.home-get-involved) {
-    max-width: 100vw;
+    max-width: 100%;
     box-sizing: border-box;
   }
 
@@ -705,7 +706,7 @@
     min-height: 100dvh !important;
     max-height: 100dvh !important;
     width: 100% !important;
-    max-width: 100vw !important;
+    max-width: 100% !important;
     overflow: clip !important;
   }
 
@@ -718,13 +719,13 @@
     width: calc(100% - 24px) !important;
     height: calc(100% - 84px) !important;
     max-height: none !important;
-    max-width: calc(100vw - 24px) !important;
+    max-width: calc(100% - 24px) !important;
   }
 
   .home-page .home-hero-live {
     top: 4.5rem !important;
     right: 2rem !important;
-    max-width: min(16rem, calc(100vw - 4rem)) !important;
+    max-width: min(16rem, calc(100% - 4rem)) !important;
   }
 
   .home-page .home-hero-live p {
@@ -1052,6 +1053,17 @@
     z-index: 30 !important;
   }
 
+  /* Keep scroll-up inside the framed page (same 12px inset as hero/nav) */
+  body.home-page-active .scroll-to-top-frame {
+    top: auto !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    left: auto !important;
+    width: 3rem !important;
+    height: 3rem !important;
+    max-width: 3rem !important;
+  }
+
   .home-page .home-get-involved > .max-w-7xl {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
@@ -1178,13 +1190,13 @@ body.home-page-active footer {
     max-width: 450px;
   }
 }
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1279px) {
   .sponsor-logo[data-sponsor-index="0"] {
     transform: scale(1.7);
     padding: 0 !important;
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .sponsor-logo[data-sponsor-index="0"] {
     width: 800px !important;
     max-width: 1000px;
@@ -1208,13 +1220,13 @@ body.home-page-active footer {
     max-width: 400px;
   }
 }
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1279px) {
   .sponsor-logo[data-sponsor-index="1"] {
     transform: scale(1.28);
     padding: 0 !important;
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .sponsor-logo[data-sponsor-index="1"] {
     width: 500px !important;
     max-width: 1000px;
@@ -1238,13 +1250,13 @@ body.home-page-active footer {
     max-width: 450px;
   }
 }
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1279px) {
   .sponsor-logo[data-sponsor-index="2"] {
     transform: scale(1.65);
     padding: 0 !important;
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .sponsor-logo[data-sponsor-index="2"] {
     width: 400px !important;
     max-width: 1000px;
@@ -1262,7 +1274,7 @@ body.home-page-active footer {
     max-width: 400px;
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .sponsor-logo[data-sponsor-index="3"] {
     max-width: 500px;
   }
@@ -1276,7 +1288,7 @@ body.home-page-active footer {
     max-width: 200px;
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .sponsor-logo[data-sponsor-index="4"] {
     width: 240px !important;
     max-width: 300px;

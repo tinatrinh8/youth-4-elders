@@ -14,32 +14,66 @@ export default function NavigationBar() {
   const [mobileMenuPhase, setMobileMenuPhase] = useState<'closed' | 'opening' | 'open' | 'closing'>('closed')
   const [mobileDropdownOpen, setMobileDropdownOpen] = useState(false)
   const [mobileEventsOpen, setMobileEventsOpen] = useState(false)
-  const [isTablet, setIsTablet] = useState(false)
+  const [showBrandTitle, setShowBrandTitle] = useState(false)
   const [memorySheetOpen, setMemorySheetOpen] = useState(false)
   const { locale, setSiteLocale, mounted, t } = useSiteLocale()
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  // French labels are longer — use the drawer on phone + tablet; full links from lg up.
-  const drawerBreakpointClass = locale === 'fr' ? 'lg:hidden' : 'md:hidden'
-  const inlineNavBreakpointClass = locale === 'fr' ? 'hidden lg:flex' : 'hidden md:flex'
+  // Phone / portrait tablet (<1024): hamburger.
+  // Landscape tablet (lg): page links, no title. Desktop (xl+): original spacing + title.
+  const drawerBreakpointClass = 'lg:hidden'
+  const inlineNavBreakpointClass = 'hidden lg:flex'
+  // Landscape tablet (lg): same right-aligned spacing for EN + FR; xl keeps roomier desktop
   const navLinkClass =
     locale === 'fr'
-      ? 'text-sm xl:text-[0.95rem] font-medium whitespace-nowrap px-2 py-1.5 xl:px-2.5 xl:py-2'
-      : 'text-sm lg:text-base font-medium whitespace-nowrap px-1.5 py-1.5 lg:px-3 lg:py-2'
+      ? 'text-xs lg:text-[0.9rem] xl:text-[0.95rem] font-medium whitespace-nowrap px-1 py-1.5 lg:px-1.5 xl:px-2.5 xl:py-2'
+      : 'text-sm lg:text-[0.9rem] xl:text-base font-medium whitespace-nowrap px-1.5 py-1.5 lg:px-1.5 xl:px-3 xl:py-2'
   const desktopNavGapClass =
-    locale === 'fr' ? 'gap-2 xl:gap-5' : 'gap-2 lg:gap-8'
+    locale === 'fr' ? 'gap-1 lg:gap-2.5 xl:gap-5' : 'gap-1.5 lg:gap-2.5 xl:gap-8'
+  const navInnerPadClass = 'px-2 sm:px-3 lg:px-3 xl:px-8'
+  const navRowGapClass = 'gap-1.5 lg:gap-3 xl:gap-6'
+  const navDropdownChevronGapClass = 'gap-1'
   const tapNavRef = useRef(false)
   const whoWeAreDropdownRef = useRef<HTMLDivElement>(null)
   const eventsDropdownRef = useRef<HTMLDivElement>(null)
+  const whoWeAreMenuRef = useRef<HTMLDivElement>(null)
+  const eventsMenuRef = useRef<HTMLDivElement>(null)
+  const whoWeAreBtnRef = useRef<HTMLButtonElement>(null)
+  const eventsBtnRef = useRef<HTMLButtonElement>(null)
+  const [menuPos, setMenuPos] = useState<{ id: string; top: number; left: number } | null>(null)
+  const [portalReady, setPortalReady] = useState(false)
 
   const isTapNav = () => {
     if (typeof window === 'undefined') return false
-    if (!window.matchMedia('(min-width: 768px)').matches) return false
+    const w = window.innerWidth
+    // Landscape tablet band: always click-toggle (hover is flaky with touch + DevTools)
+    if (w >= 1024 && w < 1280) return true
+    if (w < 768) return false
     const noHover = window.matchMedia('(hover: none)').matches
     const coarse = window.matchMedia('(pointer: coarse)').matches
     const iPad =
       /iPad/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     return noHover || coarse || iPad
+  }
+
+  const syncMenuPosition = (id: string) => {
+    const btn = id === 'who-we-are' ? whoWeAreBtnRef.current : eventsBtnRef.current
+    if (!btn) return
+    const rect = btn.getBoundingClientRect()
+    const menuWidth = 224
+    const gutter = 16
+    // Events sits near the right edge — prefer right-aligning under the trigger
+    let left = id === 'events' ? rect.right - menuWidth : rect.left
+    if (left + menuWidth > window.innerWidth - gutter) {
+      left = window.innerWidth - menuWidth - gutter
+    }
+    if (left < gutter) left = gutter
+    const top = Math.round(rect.bottom + 8)
+    left = Math.round(left)
+    setMenuPos((prev) => {
+      if (prev && prev.id === id && prev.top === top && prev.left === left) return prev
+      return { id, top, left }
+    })
   }
   const pathname = usePathname()
   const isJoinUsPage = pathname === '/join-us'
@@ -235,14 +269,51 @@ export default function NavigationBar() {
   )
 
   useEffect(() => {
+    setPortalReady(true)
+  }, [])
+
+  useEffect(() => {
     const updateTapNav = () => {
-      const tap = isTapNav()
-      tapNavRef.current = tap
-      setIsTablet(tap)
+      tapNavRef.current = isTapNav()
     }
     updateTapNav()
     window.addEventListener('resize', updateTapNav)
-    return () => window.removeEventListener('resize', updateTapNav)
+    window.addEventListener('orientationchange', updateTapNav)
+    const mqTap = window.matchMedia('(min-width: 1024px) and (max-width: 1279px)')
+    const mqHover = window.matchMedia('(hover: hover)')
+    mqTap.addEventListener('change', updateTapNav)
+    mqHover.addEventListener('change', updateTapNav)
+    return () => {
+      window.removeEventListener('resize', updateTapNav)
+      window.removeEventListener('orientationchange', updateTapNav)
+      mqTap.removeEventListener('change', updateTapNav)
+      mqHover.removeEventListener('change', updateTapNav)
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    const openId = hoveredDropdown || closingDropdown
+    if (!openId) {
+      setMenuPos(null)
+      return
+    }
+    syncMenuPosition(openId)
+    const onReposition = () => syncMenuPosition(openId)
+    window.addEventListener('resize', onReposition)
+    window.addEventListener('scroll', onReposition, true)
+    return () => {
+      window.removeEventListener('resize', onReposition)
+      window.removeEventListener('scroll', onReposition, true)
+    }
+  }, [hoveredDropdown, closingDropdown])
+
+  // Brand title from landscape tablet (lg 1024+) — not on phone / portrait tablet
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setShowBrandTitle(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
   }, [])
 
   useEffect(() => {
@@ -286,6 +357,7 @@ export default function NavigationBar() {
       closeTimeoutRef.current = null
     }
     setClosingDropdown(null)
+    syncMenuPosition(id)
     setHoveredDropdown(id)
   }
 
@@ -307,13 +379,22 @@ export default function NavigationBar() {
     openNavDropdown(id)
   }
 
+  // Close on outside click whenever a dropdown is open (tap tablets + click-to-toggle)
   useEffect(() => {
-    if (!isTablet || !hoveredDropdown) return
+    if (!hoveredDropdown) return
     const openId = hoveredDropdown
-    const onDocClick = (event: MouseEvent) => {
+    const onDocPointer = (event: Event) => {
       const target = event.target as Node
-      if (whoWeAreDropdownRef.current?.contains(target) || eventsDropdownRef.current?.contains(target)) return
+      if (
+        whoWeAreDropdownRef.current?.contains(target) ||
+        eventsDropdownRef.current?.contains(target) ||
+        whoWeAreMenuRef.current?.contains(target) ||
+        eventsMenuRef.current?.contains(target)
+      ) {
+        return
+      }
       setClosingDropdown(openId)
+      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current)
       closeTimeoutRef.current = setTimeout(() => {
         setHoveredDropdown(null)
         setClosingDropdown(null)
@@ -321,13 +402,13 @@ export default function NavigationBar() {
       }, 300)
     }
     const attachId = window.setTimeout(() => {
-      document.addEventListener('click', onDocClick)
+      document.addEventListener('pointerdown', onDocPointer)
     }, 0)
     return () => {
       window.clearTimeout(attachId)
-      document.removeEventListener('click', onDocClick)
+      document.removeEventListener('pointerdown', onDocPointer)
     }
-  }, [isTablet, hoveredDropdown])
+  }, [hoveredDropdown])
 
   const whoWeAreSubmenu = [
     { href: '/club-info', label: t.nav.clubInfo },
@@ -344,27 +425,24 @@ export default function NavigationBar() {
   return (
     <>
     <nav 
-      className="relative z-[100] overflow-visible py-2 md:py-3 nav-mobile-margins"
+      className="relative z-[200] overflow-visible py-2 md:py-3 nav-mobile-margins"
       style={{
         background: navColors.background,
         borderRadius: '9999px',
         border: '2px solid transparent',
         borderColor: navColors.border !== 'none' ? navColors.border : 'transparent',
-        marginLeft: '96px',
-        marginRight: '96px',
-        marginTop: '40px',
-        marginBottom: '16px',
+        // Margins come from .nav-mobile-margins (CSS) so tablet/1024 matches the page frame
         boxShadow: `0 4px 12px ${navColors.shadow}`,
         transition: 'background 0.8s ease-in-out, border-color 0.8s ease-in-out, box-shadow 0.8s ease-in-out',
         boxSizing: 'border-box'
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-8 flex items-center justify-between w-full">
-        {/* Logo on the left */}
-        <div className="flex min-w-0 flex-1 items-center overflow-hidden pr-2">
-          <Link href="/" className="flex min-w-0 items-center">
+      <div className={`max-w-7xl mx-auto ${navInnerPadClass} flex items-center w-full min-w-0 ${navRowGapClass}`}>
+        {/* Logo + title from lg; can shrink so link dropdowns stay on-screen */}
+        <div className="flex min-w-0 shrink items-center pr-0 xl:pr-2">
+          <Link href="/" className="flex min-w-0 items-center gap-0">
             <span
-              className="mr-1.5 lg:mr-2 flex items-center justify-center flex-shrink-0 w-8 h-8 lg:w-10 lg:h-10"
+              className="mr-1.5 xl:mr-2 flex items-center justify-center flex-shrink-0 w-8 h-8 lg:w-8 lg:h-8 xl:w-10 xl:h-10"
               style={
                 isHomePage || isPartnerPage || isTeamPage
                   ? {
@@ -397,27 +475,27 @@ export default function NavigationBar() {
                 className="object-contain w-full h-full"
               />
             </span>
-            <span 
-              className="hidden md:inline font-bold italic truncate text-xl lg:text-2xl"
-              style={{ 
-                fontFamily: 'var(--font-vintage-stylist)', 
-                color: navColors.text,
-                transition: 'color 0.3s ease'
-              }}
-            >
-              Youth 4 Elders
-            </span>
+            {showBrandTitle && (
+              <span
+                className="nav-brand-title font-bold italic whitespace-nowrap text-base lg:text-[1.05rem] xl:text-2xl"
+                style={{
+                  fontFamily: 'var(--font-vintage-stylist)',
+                  color: navColors.text,
+                  transition: 'color 0.3s ease',
+                }}
+              >
+                Youth 4 Elders
+              </span>
+            )}
           </Link>
         </div>
 
-        {/* Phone (+ French tablet): language + menu */}
-        <div className={`${drawerBreakpointClass} flex items-center gap-1.5 md:gap-2 flex-shrink-0`}>
+        {/* Phone + portrait tablet only: language + hamburger */}
+        <div className={`${drawerBreakpointClass} flex items-center gap-1.5 md:gap-2 flex-shrink-0 ml-auto`}>
           <span className="md:hidden">{renderLanguageToggle('mobile-bar', 'tiny')}</span>
-          {locale === 'fr' && (
-            <span className="hidden md:inline-flex lg:hidden">
-              {renderLanguageToggle('tablet-bar', 'compact')}
-            </span>
-          )}
+          <span className="hidden md:inline-flex lg:hidden">
+            {renderLanguageToggle('tablet-bar', 'compact')}
+          </span>
           <button
             className="flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full transition-all duration-200"
             style={{
@@ -439,8 +517,8 @@ export default function NavigationBar() {
           </button>
         </div>
 
-        {/* Desktop inline links (English from md; French from lg) */}
-        <div className={`${inlineNavBreakpointClass} min-w-0 flex-1 items-center justify-end relative ${desktopNavGapClass}`}>
+        {/* Links from lg — always right-aligned in the pill */}
+        <div className={`${inlineNavBreakpointClass} min-w-0 flex-1 items-center justify-end relative ml-auto overflow-visible ${desktopNavGapClass}`}>
           <Link 
             href="/" 
             className={navLinkClass}
@@ -461,7 +539,7 @@ export default function NavigationBar() {
           
           <div 
             ref={whoWeAreDropdownRef}
-            className="relative"
+            className="relative overflow-visible"
             onMouseEnter={() => {
               if (tapNavRef.current) return
               openNavDropdown('who-we-are')
@@ -472,8 +550,9 @@ export default function NavigationBar() {
             }}
           >
             <button
+              ref={whoWeAreBtnRef}
               type="button"
-              className={`${navLinkClass} flex items-center gap-1 cursor-pointer`}
+              className={`${navLinkClass} flex items-center ${navDropdownChevronGapClass} cursor-pointer`}
               style={{ 
                 color: hoveredDropdown === 'who-we-are' ? navColors.hover : navColors.text,
                 fontFamily: 'var(--font-kollektif)',
@@ -482,8 +561,17 @@ export default function NavigationBar() {
                 border: 'none'
               }}
               aria-expanded={hoveredDropdown === 'who-we-are'}
-              onClick={() => {
-                if (!tapNavRef.current) return
+              aria-haspopup="menu"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                // Fresh check — resize/orientation can leave tapNavRef stale
+                const tap = isTapNav()
+                tapNavRef.current = tap
+                if (!tap) {
+                  openNavDropdown('who-we-are')
+                  return
+                }
                 toggleTabletDropdown('who-we-are')
               }}
               onMouseEnter={(e) => {
@@ -499,58 +587,6 @@ export default function NavigationBar() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             </button>
-            {/* Invisible bridge to prevent gap issues */}
-            {hoveredDropdown === 'who-we-are' && !tapNavRef.current && (
-              <div 
-                className="absolute top-full left-0 right-0 h-10 z-[109]"
-                style={{ marginTop: 0 }}
-                onMouseEnter={() => openNavDropdown('who-we-are')}
-              />
-            )}
-            {/* Dropdown Menu */}
-            {(hoveredDropdown === 'who-we-are' || closingDropdown === 'who-we-are') && (
-              <div 
-                className="absolute top-full left-0 w-56 rounded-2xl shadow-xl z-[110] overflow-hidden"
-                style={{ 
-                  background: navColors.dropdownBackground || 'var(--color-cream)', 
-                  border: `1px solid ${navColors.dropdownBorder || 'var(--color-brown-dark)'}`,
-                  boxShadow: `0 8px 24px ${navColors.shadow}`,
-                  marginTop: '8px',
-                  animation: closingDropdown === 'who-we-are' ? 'dropdownRollIn 0.3s ease-in' : 'dropdownRollOut 0.3s ease-out',
-                  transformOrigin: 'top'
-                }}
-                onMouseEnter={() => {
-                  if (tapNavRef.current) return
-                  openNavDropdown('who-we-are')
-                }}
-              >
-                <div className="py-2">
-                  {whoWeAreSubmenu.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="block px-4 py-3 text-sm"
-                      style={{ 
-                        color: navColors.dropdownText || 'var(--color-brown-dark)',
-                        fontFamily: 'var(--font-kollektif)',
-                        background: 'transparent',
-                        transition: 'background 0.3s ease, color 0.3s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = navColors.dropdownHover || 'rgba(73, 47, 30, 0.1)'
-                        e.currentTarget.style.color = navColors.dropdownHoverText || navColors.dropdownText || 'var(--color-brown-dark)'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'transparent'
-                        e.currentTarget.style.color = navColors.dropdownText || 'var(--color-brown-dark)'
-                      }}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
           
           <Link 
@@ -573,7 +609,7 @@ export default function NavigationBar() {
           
           <div 
             ref={eventsDropdownRef}
-            className="relative"
+            className="relative overflow-visible"
             onMouseEnter={() => {
               if (tapNavRef.current) return
               openNavDropdown('events')
@@ -584,8 +620,9 @@ export default function NavigationBar() {
             }}
           >
             <button
+              ref={eventsBtnRef}
               type="button"
-              className={`${navLinkClass} flex items-center gap-1 cursor-pointer`}
+              className={`${navLinkClass} flex items-center ${navDropdownChevronGapClass} cursor-pointer`}
               style={{ 
                 color: hoveredDropdown === 'events' ? navColors.hover : navColors.text,
                 fontFamily: 'var(--font-kollektif)',
@@ -594,8 +631,16 @@ export default function NavigationBar() {
                 border: 'none'
               }}
               aria-expanded={hoveredDropdown === 'events'}
-              onClick={() => {
-                if (!tapNavRef.current) return
+              aria-haspopup="menu"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                const tap = isTapNav()
+                tapNavRef.current = tap
+                if (!tap) {
+                  openNavDropdown('events')
+                  return
+                }
                 toggleTabletDropdown('events')
               }}
               onMouseEnter={(e) => {
@@ -611,58 +656,6 @@ export default function NavigationBar() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             </button>
-            {/* Invisible bridge to prevent gap issues */}
-            {hoveredDropdown === 'events' && !tapNavRef.current && (
-              <div 
-                className="absolute top-full left-0 right-0 h-10 z-[109]"
-                style={{ marginTop: 0 }}
-                onMouseEnter={() => openNavDropdown('events')}
-              />
-            )}
-            {/* Dropdown Menu */}
-            {(hoveredDropdown === 'events' || closingDropdown === 'events') && (
-              <div 
-                className="absolute top-full right-0 left-auto xl:left-0 xl:right-auto w-56 rounded-2xl shadow-xl z-[110] overflow-hidden"
-                style={{ 
-                  background: navColors.dropdownBackground || 'var(--color-cream)', 
-                  border: `1px solid ${navColors.dropdownBorder || 'var(--color-brown-dark)'}`,
-                  boxShadow: `0 8px 24px ${navColors.shadow}`,
-                  marginTop: '8px',
-                  animation: closingDropdown === 'events' ? 'dropdownRollIn 0.3s ease-in' : 'dropdownRollOut 0.3s ease-out',
-                  transformOrigin: 'top'
-                }}
-                onMouseEnter={() => {
-                  if (tapNavRef.current) return
-                  openNavDropdown('events')
-                }}
-              >
-                <div className="py-2">
-                  {eventsSubmenu.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="block px-4 py-3 text-sm"
-                      style={{ 
-                        color: navColors.dropdownText || 'var(--color-brown-dark)',
-                        fontFamily: 'var(--font-kollektif)',
-                        background: 'transparent',
-                        transition: 'background 0.3s ease, color 0.3s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = navColors.dropdownHover || 'rgba(73, 47, 30, 0.1)'
-                        e.currentTarget.style.color = navColors.dropdownHoverText || navColors.dropdownText || 'var(--color-brown-dark)'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'transparent'
-                        e.currentTarget.style.color = navColors.dropdownText || 'var(--color-brown-dark)'
-                      }}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
           
           <Link 
@@ -683,15 +676,75 @@ export default function NavigationBar() {
             {t.nav.contact}
           </Link>
 
-          {renderLanguageToggle('desktop')}
+          {renderLanguageToggle('desktop', 'compact')}
         </div>
       </div>
     </nav>
-      {mounted && createPortal(
+    {portalReady &&
+      menuPos &&
+      (hoveredDropdown === menuPos.id || closingDropdown === menuPos.id) &&
+      createPortal(
+        <div
+          ref={menuPos.id === 'who-we-are' ? whoWeAreMenuRef : eventsMenuRef}
+          role="menu"
+          className="fixed w-56 rounded-2xl shadow-xl z-[500] overflow-hidden"
+          style={{
+            top: menuPos.top,
+            left: menuPos.left,
+            background: navColors.dropdownBackground || 'var(--color-cream)',
+            border: `1px solid ${navColors.dropdownBorder || 'var(--color-brown-dark)'}`,
+            boxShadow: `0 8px 24px ${navColors.shadow}`,
+            // Opacity-only — scaleY collapses getBoundingClientRect and restarts on reposition
+            animation:
+              closingDropdown === menuPos.id
+                ? 'navDropdownFadeOut 0.2s ease-in forwards'
+                : 'navDropdownFadeIn 0.2s ease-out forwards',
+            transformOrigin: 'top',
+          }}
+          onMouseEnter={() => {
+            if (tapNavRef.current) return
+            openNavDropdown(menuPos.id)
+          }}
+          onMouseLeave={() => {
+            if (tapNavRef.current) return
+            closeNavDropdown(menuPos.id)
+          }}
+        >
+          <div className="py-2">
+            {(menuPos.id === 'who-we-are' ? whoWeAreSubmenu : eventsSubmenu).map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                role="menuitem"
+                className="block px-4 py-3 text-sm"
+                style={{
+                  color: navColors.dropdownText || 'var(--color-brown-dark)',
+                  fontFamily: 'var(--font-kollektif)',
+                  background: 'transparent',
+                  transition: 'background 0.3s ease, color 0.3s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = navColors.dropdownHover || 'rgba(73, 47, 30, 0.1)'
+                  e.currentTarget.style.color =
+                    navColors.dropdownHoverText || navColors.dropdownText || 'var(--color-brown-dark)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'transparent'
+                  e.currentTarget.style.color = navColors.dropdownText || 'var(--color-brown-dark)'
+                }}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>,
+        document.body
+      )}
+      {mounted && mobileMenuPhase !== 'closed' && createPortal(
         <div
           className={`${drawerBreakpointClass} fixed inset-0 z-[400] overflow-hidden`}
-          style={{ pointerEvents: mobileMenuPhase === 'closed' ? 'none' : 'auto' }}
-          aria-hidden={mobileMenuPhase === 'closed'}
+          style={{ pointerEvents: 'auto', clipPath: 'inset(0)' }}
+          aria-hidden={false}
         >
           <div
             className={`nav-mobile-scrim absolute inset-0 bg-black/50 ${
@@ -709,10 +762,8 @@ export default function NavigationBar() {
             }`}
             style={{
               background: navColors.mobileBackground,
-              boxShadow:
-                mobileMenuPhase === 'closed' ? 'none' : `-4px 0 24px ${navColors.shadow}`,
+              boxShadow: `-4px 0 24px ${navColors.shadow}`,
               border: navColors.mobileBorder !== 'none' ? `2px solid ${navColors.mobileBorder}` : 'none',
-              pointerEvents: mobileMenuPhase === 'closed' ? 'none' : 'auto',
             }}
           >
             <div className="flex h-full flex-col overflow-y-auto p-6">

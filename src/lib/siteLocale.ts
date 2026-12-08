@@ -149,7 +149,7 @@ export const chromeCopy = {
       badge: 'Contactez-nous',
       headline: 'Aidez-nous à faire grandir notre club',
       body: 'Venez passer du temps avec nous ♡ Suivez-nous pour des mises à jour sur les événements et les façons de vous impliquer.',
-      noThanks: 'Peut-être une autre fois',
+      noThanks: 'Peut-être une autre fois :)',
     },
     home: {
       heroTagline: '... est maintenant disponible !',

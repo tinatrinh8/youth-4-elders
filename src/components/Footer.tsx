@@ -98,19 +98,21 @@ export default function Footer() {
 
   if (isPastGallery) return null
 
-  const scale = 1 + 1.4 * (1 - scrollProgress)
+  // Only grow once the footer is entering view — max scale off-screen was
+  // widening body.scrollWidth and enabling iPad landscape side-swipe.
+  const scale = scrollProgress <= 0 ? 1 : 1 + 1.4 * (1 - scrollProgress)
   const transition = 'transform 0.28s ease-out'
 
   return (
-    <footer ref={footerRef} className={`mt-auto relative ${isPartner ? 'z-40 overflow-hidden' : 'overflow-visible'}`} style={{ background: footerBackground }}>
+    <footer ref={footerRef} className={`mt-auto relative overflow-x-clip ${isPartner ? 'z-40 overflow-hidden' : ''}`} style={{ background: footerBackground }}>
       {isPartner && (
         <div className="relative z-10 w-full h-1" style={{ background: 'var(--color-brown-dark)' }} aria-hidden />
       )}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-10 pb-8 md:py-7 lg:py-20 overflow-visible">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-10 pb-8 md:py-7 lg:py-20 overflow-x-clip">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-5 lg:gap-16 mb-8 md:mb-5 lg:mb-12 overflow-visible">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-5 lg:gap-16 mb-8 md:mb-5 lg:mb-12 overflow-x-clip">
           {/* Left Side - Call to Action */}
-          <div className="overflow-visible min-w-0">
+          <div className="overflow-x-clip min-w-0">
             <h2
               className={`font-bold mb-4 md:mb-3 lg:mb-6 origin-left ${
                 locale === 'fr'
@@ -347,42 +349,44 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Scroll to Top Button */}
-      <button
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`fixed z-50 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-lg ${
-          isUpcomingEvents || isPastEvents
-            ? 'hidden md:flex bottom-8 right-8 h-12 w-12'
-            : 'bottom-8 right-8 h-12 w-12'
+      {/* Scroll to Top — fixed 3rem box (avoids 100%-width frame overflowing the viewport) */}
+      <div
+        className={`scroll-to-top-frame pointer-events-none fixed z-50 ${
+          isUpcomingEvents || isPastEvents ? 'hidden md:block' : 'block'
         }`}
-        style={{
-          background: 'var(--color-brown-dark)',
-          border: '2px solid var(--color-cream)',
-          color: 'var(--color-cream)',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = 'var(--color-olive-light)'
-          e.currentTarget.style.borderColor = 'var(--color-olive-light)'
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = 'var(--color-brown-dark)'
-          e.currentTarget.style.borderColor = 'var(--color-cream)'
-        }}
-        aria-label="Scroll to top"
       >
-        <svg
-          className={
-            isUpcomingEvents || isPastEvents
-              ? 'h-4 w-4 md:h-6 md:w-6'
-              : 'h-6 w-6'
-          }
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="scroll-to-top-btn pointer-events-auto absolute rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-lg"
+          style={{
+            background: 'var(--color-brown-dark)',
+            border: '2px solid var(--color-cream)',
+            color: 'var(--color-cream)',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'var(--color-olive-light)'
+            e.currentTarget.style.borderColor = 'var(--color-olive-light)'
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'var(--color-brown-dark)'
+            e.currentTarget.style.borderColor = 'var(--color-cream)'
+          }}
+          aria-label="Scroll to top"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-        </svg>
-      </button>
+          <svg
+            className={
+              isUpcomingEvents || isPastEvents
+                ? 'h-4 w-4 md:h-6 md:w-6'
+                : 'h-6 w-6'
+            }
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          </svg>
+        </button>
+      </div>
     </footer>
   )
 }

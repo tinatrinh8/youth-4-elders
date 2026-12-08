@@ -26,6 +26,28 @@
   }
 }
 
+@keyframes navDropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes navDropdownFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 .animate-dropdown-roll-out {
   animation: dropdownRollOut 0.4s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
 }
@@ -89,13 +111,43 @@
   animation: navScrimOut 0.5s ease-in-out both;
 }
 
-/* Mobile Navigation Margins */
+/* Brand title from landscape tablet (lg+) — hidden on phone / portrait tablet */
+.nav-brand-title {
+  display: none !important;
+}
+
+@media (min-width: 1024px) {
+  .nav-brand-title {
+    display: inline !important;
+  }
+}
+
+/*
+ * Nav pill lives in #site-root (flex column). Default align-self:stretch + side
+ * margins overflows the right edge — always set an explicit width + align-self.
+ */
+.nav-mobile-margins {
+  align-self: center;
+  box-sizing: border-box;
+  width: calc(100% - 2rem);
+  max-width: calc(100% - 2rem);
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
 @media (max-width: 767px) {
   .nav-mobile-margins {
-    margin-left: 1rem !important;
-    margin-right: 1rem !important;
+    align-self: center !important;
+    width: calc(100% - 2rem) !important;
+    max-width: calc(100% - 2rem) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
     margin-top: 1rem !important;
     margin-bottom: 1rem !important;
+    box-sizing: border-box !important;
   }
 
   .nav-lang-toggle button {
@@ -104,14 +156,60 @@
   }
 }
 
-/* Tablet: same desktop pill nav for English; French uses drawer instead */
+/* Portrait tablet (hamburger) */
 @media (min-width: 768px) and (max-width: 1023px) {
   .nav-mobile-margins {
-    margin-left: 1.25rem !important;
-    margin-right: 1.25rem !important;
+    align-self: center !important;
+    width: calc(100% - 40px) !important;
+    max-width: calc(100% - 40px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
     margin-top: 1.25rem !important;
     margin-bottom: 0.75rem !important;
-    max-width: calc(100vw - 2.5rem);
-    min-width: 0;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .nav-mobile-margins > div {
+    min-width: 0 !important;
+  }
+}
+
+/* Landscape tablet (links + title) — keep overflow visible for dropdowns */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nav-mobile-margins {
+    align-self: center !important;
+    width: calc(100% - 32px) !important;
+    max-width: calc(100% - 32px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-top: 1.25rem !important;
+    margin-bottom: 0.75rem !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  .nav-mobile-margins > div {
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  .nav-brand-title {
+    font-size: 1.05rem !important;
+  }
+}
+
+/* Desktop — original gutters + title */
+@media (min-width: 1280px) {
+  .nav-mobile-margins {
+    align-self: center !important;
+    width: calc(100% - 192px) !important;
+    max-width: calc(100% - 192px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-top: 40px !important;
+    margin-bottom: 16px !important;
+    box-sizing: border-box !important;
   }
 }

@@ -14,6 +14,7 @@ import {
 } from '../shared'
 import { getClubGalleryBlurb, getClubGalleryItems, getClubGalleryVideos, getWorkshopFridayExamples, collapseWorkshopSeries, isWorkshopEventId, resolveWorkshopPageId, isClubRecapOnly, isGalleryComingSoon } from './pastGalleries'
 import { galleryHref, getGalleryParent, setGalleryParent } from './galleryNav'
+import { syncPageBackground } from '@/lib/pageBackground'
 
 function tidyLocation(raw: string): string {
   return raw
@@ -503,6 +504,11 @@ export default function PastGalleryView({
       document.body.classList.remove('past-gallery-page-open')
       html.style.overflowX = prevHtml
       document.body.style.overflowX = prevBody
+      // If we left the memory entirely, restore past-events olive (sheet close also syncs)
+      const path = window.location.pathname
+      if (path === '/events/past') {
+        syncPageBackground('/events/past', true)
+      }
     }
   }, [isSheet])
 
@@ -595,7 +601,10 @@ export default function PastGalleryView({
     const lerp = prefersReduced ? 1 : 0.075
 
     const readTargets = () => {
-      setOffscreenTravel(Math.max(window.innerWidth * 0.95, 480))
+      // Tablet/iPad: no horizontal travel (was widening body.scrollWidth / side-swipe).
+      // Desktop keeps the slide-in from off-screen.
+      const w = window.innerWidth
+      setOffscreenTravel(w < 1536 ? 0 : Math.max(w * 0.95, 480))
 
       const rect = section.getBoundingClientRect()
       const viewport = window.innerHeight || 1
@@ -819,7 +828,7 @@ export default function PastGalleryView({
           className="friday-lessons-section w-full mb-24 md:mb-32 lg:mb-40"
           style={{ ['--friday-progress' as string]: String(fridayProgress) }}
         >
-          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8 lg:px-10">
+          <div className="friday-lessons-frame mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8 lg:px-10">
             <div className="friday-lessons-progress" aria-hidden>
               <div className="friday-lessons-progress-bar" />
             </div>

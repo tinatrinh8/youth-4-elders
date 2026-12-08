@@ -19,11 +19,21 @@ export const PAGE_BODY_CLASSES = [
   'club-info-page',
 ] as const
 
+/** Ephemeral gallery flags — must not survive leaving a memory. */
+export const GALLERY_BODY_CLASSES = [
+  'past-gallery-page-open',
+  'past-gallery-sheet-open',
+] as const
+
+export function isPastGalleryPath(pathname: string): boolean {
+  return pathname.startsWith('/events/past/gallery/')
+}
+
 export function getPageBodyClass(pathname: string): (typeof PAGE_BODY_CLASSES)[number] | null {
   if (pathname === '/') return 'home-page-active'
   if (pathname === '/join-us') return 'join-us-page'
   if (pathname === '/events/upcoming') return 'upcoming-events-page'
-  if (pathname === '/events/past') return 'past-events-page'
+  if (pathname === '/events/past' || isPastGalleryPath(pathname)) return 'past-events-page'
   if (pathname === '/team') return 'team-page'
   if (pathname === '/contact') return 'contact-page'
   if (pathname === '/partner') return 'partner-page'
@@ -35,10 +45,16 @@ export function getPageBackgroundForPath(pathname: string): string {
   if (pathname === '/join-us') return 'var(--color-brown-dark)'
   if (pathname === '/events/upcoming') return 'var(--color-olive)'
   if (pathname === '/events/past') return 'var(--color-olive-light)'
-  if (pathname.startsWith('/events/past/gallery/')) return 'var(--color-brown-dark)'
+  if (isPastGalleryPath(pathname)) return 'var(--color-brown-dark)'
   if (pathname === '/preview') return 'var(--color-brown-dark)'
   if (pathname === '/team') return 'var(--color-pink-light)'
   return 'var(--color-cream)'
+}
+
+export function clearGalleryBodyClasses() {
+  for (const cls of GALLERY_BODY_CLASSES) {
+    document.body.classList.remove(cls)
+  }
 }
 
 export function setPageBackground(color: string, withTransition = false) {
@@ -71,12 +87,19 @@ export function setPageBackground(color: string, withTransition = false) {
 
 export function syncPageBackground(pathname: string, withTransition: boolean) {
   const pageClass = getPageBodyClass(pathname)
+  const onGallery = isPastGalleryPath(pathname)
 
   for (const cls of PAGE_BODY_CLASSES) {
     document.body.classList.remove(cls)
   }
   if (pageClass) {
     document.body.classList.add(pageClass)
+  }
+
+  // Leaving a memory: drop sticky burgundy/sheet flags. Gallery view re-adds
+  // past-gallery-page-open while mounted; sheet open adds sheet-open itself.
+  if (!onGallery) {
+    clearGalleryBodyClasses()
   }
 
   setPageBackground(getPageBackgroundForPath(pathname), withTransition)
