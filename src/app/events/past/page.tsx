@@ -10,8 +10,8 @@ import {
   getLocationFromDescription,
   mergeConsecutiveEvents
 } from '../shared'
-import { getClubMemoryBlurb, getClubCardCover, collapseWorkshopSeries, isClubRecapOnly } from './pastGalleries'
-import { clearGalleryParents, galleryHref } from './galleryNav'
+import { getClubMemoryBlurb, getClubCardCover, getClubSocialLinks, collapseWorkshopSeries, isClubRecapOnly } from './pastGalleries'
+import { clearGalleryParents } from './galleryNav'
 import { useMemorySheet } from './MemorySheet'
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -598,6 +598,7 @@ export default function PastEventsPage() {
   const renderClubDesktopCard = (event: DisplayEvent) => {
     const isRecap = isClubRecapOnly(event.id)
     const cover = getClubCardCover(event.id)
+    const socialLinks = getClubSocialLinks(event.id)
     const blurb = isRecap
       ? event.description
       : (getClubMemoryBlurb(event.id) ?? event.description)
@@ -668,29 +669,53 @@ export default function PastEventsPage() {
 
           {blurb && (
             <p
-              className={`text-sm md:text-base leading-relaxed ${isRecap ? '' : 'mb-4 line-clamp-2'}`}
+              className={`text-sm md:text-base leading-relaxed ${isRecap && socialLinks.length === 0 ? '' : 'mb-4 line-clamp-2'}`}
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-medium)', lineHeight: 1.65 }}
             >
               {blurb}
             </p>
           )}
 
-          {!isRecap && (
-            <span
-              className="open-memory-btn mt-auto inline-flex w-fit items-center gap-2 rounded-full border-2 px-4 py-2 text-xs md:text-sm font-bold uppercase tracking-[0.1em]"
-              style={{
-                fontFamily: 'var(--font-kollektif)',
-                background: 'var(--color-brown-dark)',
-                borderColor: 'var(--color-brown-dark)',
-                color: 'var(--color-cream)',
-              }}
-            >
-              Open memory
-              <svg className="open-memory-btn-arrow w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-              </svg>
-            </span>
-          )}
+          <div className="mt-auto flex flex-wrap items-center gap-2">
+            {!isRecap && (
+              <button
+                type="button"
+                onClick={() => openMemorySheet(event.id)}
+                className="open-memory-btn inline-flex w-fit items-center gap-2 rounded-full border-2 px-4 py-2 text-xs md:text-sm font-bold uppercase tracking-[0.1em]"
+                style={{
+                  fontFamily: 'var(--font-kollektif)',
+                  background: 'var(--color-brown-dark)',
+                  borderColor: 'var(--color-brown-dark)',
+                  color: 'var(--color-cream)',
+                }}
+              >
+                Open memory
+                <svg className="open-memory-btn-arrow w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            )}
+            {socialLinks.map(social => (
+              <a
+                key={social.href}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="past-social-btn inline-flex w-fit items-center gap-2 rounded-full border-2 px-4 py-2 text-xs md:text-sm font-bold uppercase tracking-[0.1em]"
+                style={{
+                  fontFamily: 'var(--font-kollektif)',
+                  background: 'var(--color-cream)',
+                  borderColor: 'var(--color-brown-dark)',
+                  color: 'var(--color-brown-dark)',
+                }}
+              >
+                {social.label}
+                <svg className="past-social-btn-icon w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     )
@@ -702,29 +727,13 @@ export default function PastEventsPage() {
         'inset 0 6px 0 0 var(--color-brown-dark), 0 10px 28px rgba(196, 114, 124, 0.16), 0 1px 0 rgba(251, 247, 232, 0.85) inset',
     } as const
 
-    if (isRecap) {
     return (
-        <article
-          className="past-event-card relative scrapbook-paper w-full overflow-hidden rounded-[1.1rem] md:rounded-[1.5rem] border-2 text-left"
-          style={cardStyle}
-        >
-          {body}
-        </article>
-      )
-    }
-
-    return (
-      <a
-        href={galleryHref(event.id)}
-        onClick={e => {
-          e.preventDefault()
-          openMemorySheet(event.id)
-        }}
-        className="past-event-card relative scrapbook-paper w-full overflow-hidden rounded-[1.1rem] md:rounded-[1.5rem] border-2 text-left block"
+      <article
+        className="past-event-card relative scrapbook-paper w-full overflow-hidden rounded-[1.1rem] md:rounded-[1.5rem] border-2 text-left"
         style={cardStyle}
       >
         {body}
-      </a>
+      </article>
     )
   }
 
@@ -831,6 +840,7 @@ export default function PastEventsPage() {
   const renderMobileClubCard = (event: DisplayEvent) => {
     const isRecap = isClubRecapOnly(event.id)
     const cover = getClubCardCover(event.id)
+    const socialLinks = getClubSocialLinks(event.id)
     const blurb = isRecap
       ? event.description
       : (getClubMemoryBlurb(event.id) ?? event.description)
@@ -883,28 +893,52 @@ export default function PastEventsPage() {
           </p>
           {blurb && (
             <p
-              className={`text-[11px] leading-relaxed ${isRecap ? '' : 'mb-3 line-clamp-2'}`}
+              className={`text-[11px] leading-relaxed ${isRecap && socialLinks.length === 0 ? '' : 'mb-3 line-clamp-2'}`}
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-medium)', lineHeight: 1.55 }}
             >
               {blurb}
             </p>
           )}
-          {!isRecap && (
-            <span
-              className="open-memory-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em]"
-              style={{
-                fontFamily: 'var(--font-kollektif)',
-                background: 'var(--color-brown-dark)',
-                border: '2px solid var(--color-brown-dark)',
-                color: 'var(--color-cream)',
-              }}
-            >
-              Open memory
-              <svg className="open-memory-btn-arrow h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-              </svg>
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {!isRecap && (
+              <button
+                type="button"
+                onClick={() => openMemorySheet(event.id)}
+                className="open-memory-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em]"
+                style={{
+                  fontFamily: 'var(--font-kollektif)',
+                  background: 'var(--color-brown-dark)',
+                  border: '2px solid var(--color-brown-dark)',
+                  color: 'var(--color-cream)',
+                }}
+              >
+                Open memory
+                <svg className="open-memory-btn-arrow h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            )}
+            {socialLinks.map(social => (
+              <a
+                key={social.href}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="past-social-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em]"
+                style={{
+                  fontFamily: 'var(--font-kollektif)',
+                  background: 'var(--color-cream)',
+                  border: '2px solid var(--color-brown-dark)',
+                  color: 'var(--color-brown-dark)',
+                }}
+              >
+                {social.label}
+                <svg className="past-social-btn-icon h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            ))}
+          </div>
           </div>
         </div>
     )
@@ -916,26 +950,10 @@ export default function PastEventsPage() {
         'inset 0 5px 0 0 var(--color-brown-dark), 0 6px 16px rgba(196, 114, 124, 0.14)',
     } as const
 
-    if (isRecap) {
-      return (
-        <article className="relative w-full overflow-hidden rounded-xl border-2 text-left" style={cardStyle}>
-          {body}
-        </article>
-    )
-  }
-
-  return (
-      <a
-        href={galleryHref(event.id)}
-        onClick={e => {
-          e.preventDefault()
-          openMemorySheet(event.id)
-        }}
-        className="relative w-full overflow-hidden rounded-xl border-2 text-left block"
-        style={cardStyle}
-      >
+    return (
+      <article className="relative w-full overflow-hidden rounded-xl border-2 text-left" style={cardStyle}>
         {body}
-      </a>
+      </article>
     )
   }
 

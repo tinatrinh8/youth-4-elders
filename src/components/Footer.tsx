@@ -4,11 +4,13 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
+import { useSiteLocale } from '@/lib/siteLocale'
 
 const SCROLL_RANGE_PX = 420
 
 export default function Footer() {
   const pathname = usePathname()
+  const { locale, t } = useSiteLocale()
   const [memorySheetOpen, setMemorySheetOpen] = useState(false)
   const isHome = pathname === '/'
   const isClubInfo = pathname === '/club-info'
@@ -110,7 +112,11 @@ export default function Footer() {
           {/* Left Side - Call to Action */}
           <div className="overflow-visible min-w-0">
             <h2
-              className="text-xl sm:text-2xl md:text-3xl lg:text-5xl xl:text-6xl font-bold mb-4 md:mb-3 lg:mb-6 origin-left whitespace-nowrap md:whitespace-normal"
+              className={`font-bold mb-4 md:mb-3 lg:mb-6 origin-left ${
+                locale === 'fr'
+                  ? 'text-lg sm:text-xl md:text-2xl lg:text-4xl xl:text-5xl whitespace-normal'
+                  : 'text-xl sm:text-2xl md:text-3xl lg:text-5xl xl:text-6xl whitespace-nowrap md:whitespace-normal'
+              }`}
               style={{
                 fontFamily: 'var(--font-vintage-stylist)',
                 color: footerTextColor,
@@ -119,7 +125,7 @@ export default function Footer() {
                 transition,
               }}
             >
-              Ready to Make a Difference?
+              {t.footer.cta}
             </h2>
           </div>
 
@@ -127,8 +133,13 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-4 sm:gap-6 md:gap-8 lg:gap-12">
             {/* Get Around Section - centered on mobile */}
             <div className="text-center md:text-left">
-              <h3 className="text-xs md:text-sm font-black uppercase tracking-wider mb-2 md:mb-2.5 lg:mb-4" style={{ fontFamily: 'var(--font-leiko)', color: footerTextColor }}>
-                GET AROUND
+              <h3
+                className={`font-black uppercase tracking-wider mb-2 md:mb-2.5 lg:mb-4 ${
+                  locale === 'fr' ? 'text-[10px] md:text-xs' : 'text-xs md:text-sm'
+                }`}
+                style={{ fontFamily: 'var(--font-leiko)', color: footerTextColor }}
+              >
+                {t.footer.explore}
               </h3>
               <ul className="space-y-2 md:space-y-2 lg:space-y-3">
                 <li>
@@ -147,7 +158,7 @@ export default function Footer() {
                       e.currentTarget.style.transform = 'translateX(0)'
                     }}
                   >
-                    Home
+                    {t.footer.home}
                   </Link>
                 </li>
                 <li>
@@ -166,7 +177,7 @@ export default function Footer() {
                       e.currentTarget.style.transform = 'translateX(0)'
                     }}
                   >
-                    Club Info
+                    {t.footer.clubInfo}
                   </Link>
                 </li>
                 <li>
@@ -185,7 +196,7 @@ export default function Footer() {
                       e.currentTarget.style.transform = 'translateX(0)'
                     }}
                   >
-                    Events
+                    {t.footer.events}
                   </Link>
                 </li>
                 <li>
@@ -204,7 +215,7 @@ export default function Footer() {
                       e.currentTarget.style.transform = 'translateX(0)'
                     }}
                   >
-                    Get Involved
+                    {t.footer.getInvolved}
                   </Link>
                 </li>
               </ul>
@@ -212,8 +223,13 @@ export default function Footer() {
 
             {/* Connect Section - centered on mobile only, left-aligned on desktop */}
             <div className="text-center md:text-left">
-              <h3 className="text-xs md:text-sm font-black uppercase tracking-wider mb-2 md:mb-2.5 lg:mb-4" style={{ fontFamily: 'var(--font-leiko)', color: footerTextColor }}>
-                CONNECT
+              <h3
+                className={`font-black uppercase tracking-wider mb-2 md:mb-2.5 lg:mb-4 ${
+                  locale === 'fr' ? 'text-[10px] md:text-xs' : 'text-xs md:text-sm'
+                }`}
+                style={{ fontFamily: 'var(--font-leiko)', color: footerTextColor }}
+              >
+                {t.footer.connect}
               </h3>
               <ul className="space-y-2 md:space-y-2 lg:space-y-3">
                 <li>
@@ -274,7 +290,7 @@ export default function Footer() {
                       e.currentTarget.style.transform = 'translateX(0)'
                     }}
                   >
-                    Email
+                    {t.footer.email}
                   </a>
                 </li>
                 <li>
@@ -293,7 +309,7 @@ export default function Footer() {
                       e.currentTarget.style.transform = 'translateX(0)'
                     }}
                   >
-                    Contact
+                    {t.footer.contact}
                   </Link>
                 </li>
               </ul>
@@ -307,7 +323,7 @@ export default function Footer() {
             {/* Copyright */}
             <div className="text-center md:text-left">
               <p className="text-xs md:text-sm" style={{ fontFamily: 'var(--font-kollektif)', color: footerTextColor, opacity: 0.8 }}>
-                © 2026 Youth 4 Elders. All rights reserved.
+                {t.footer.rights}
               </p>
             </div>
 

@@ -4,8 +4,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useSiteLocale } from '@/lib/siteLocale'
 
 export default function ClubInfo() {
+  const { t } = useSiteLocale()
   const [isVisible, setIsVisible] = useState(false)
   const [ideaFormData, setIdeaFormData] = useState({
     name: '',
@@ -366,7 +368,7 @@ export default function ClubInfo() {
                 }
               >
                 <span className="block">
-                  {['ABOUT', 'US'].map((word, i) => (
+                  {t.clubInfo.aboutTitleWords.map((word, i) => (
                     <span key={i}>
                       <span
                         className={isVisible ? 'word-fade-in-up-blur-slow' : ''}
@@ -379,7 +381,7 @@ export default function ClubInfo() {
                       >
                         {word}
                       </span>
-                      {i < 1 ? '\u00A0' : ''}
+                      {i < t.clubInfo.aboutTitleWords.length - 1 ? '\u00A0' : ''}
                     </span>
                   ))}
                 </span>
@@ -402,7 +404,7 @@ export default function ClubInfo() {
                     WebkitMaskRepeat: (cursorMask || lastCursorRef.current) ? 'no-repeat' : undefined,
                   }}
                 >
-                  {['ABOUT', 'US'].map((word, i) => (
+                  {t.clubInfo.aboutTitleWords.map((word, i) => (
                     <span key={i}>
                       <span
                         className={isVisible ? 'word-fade-in-up-blur-slow' : ''}
@@ -414,7 +416,7 @@ export default function ClubInfo() {
                       >
                         {word}
                       </span>
-                      {i < 1 ? '\u00A0' : ''}
+                      {i < t.clubInfo.aboutTitleWords.length - 1 ? '\u00A0' : ''}
                     </span>
                   ))}
                 </span>
@@ -428,13 +430,13 @@ export default function ClubInfo() {
                 className="text-sm md:text-2xl leading-relaxed mb-6 md:mb-14"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-dark)', opacity: 0.92 }}
               >
-                Youth 4 Elders is a student-led organization from the University of Ottawa, dedicated to supporting the senior community through meaningful volunteerism.
+                {t.clubInfo.aboutIntro}
               </p>
               <p
                 className="text-xs md:text-lg italic opacity-90"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-dark)' }}
               >
-                Scroll to find out more
+                {t.clubInfo.aboutScrollHint}
               </p>
               <span className="inline-block animate-bounce text-sm md:text-base mt-1.5 md:mt-2 opacity-90" style={{ color: 'var(--color-brown-dark)' }} aria-hidden>↓</span>
             </div>

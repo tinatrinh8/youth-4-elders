@@ -22,25 +22,25 @@
     "updates": [
       {
         "id": "1",
-        "title": "Still want to join?",
-        "description": "Team role applications are **closed**, but general membership is still open all year. [Join as a general member →](/join-us)",
-        "icon": "📋",
-        "type": "highlight",
-        "hasCountdown": true
-      },
-      {
-        "id": "2",
-        "title": "See You on Campus",
-        "description": "uOttawa’s back this fall — come find us, jump into events, and start the year with Y4E.",
+        "title": "Good luck on exams!",
+        "description": "Fall exams are here (Dec 10–22). You’ve got this — take care of yourselves, and we’ll see you after finals.",
         "icon": "📚",
         "type": "highlight",
         "hasCountdown": false
       },
       {
+        "id": "2",
+        "title": "Christmas is coming",
+        "description": "Wishing everyone a warm holiday season. Countdown on the right — hang in there through exams, then enjoy the break!",
+        "icon": "🎄",
+        "type": "highlight",
+        "hasCountdown": true
+      },
+      {
         "id": "3",
-        "title": "Website Now Live!",
-        "description": "Our new website is here! Explore our events, learn about our mission, and discover how you can get involved.",
-        "icon": "✨",
+        "title": "Bake Sale wrap-up",
+        "description": "Thanks to everyone who stopped by our bake sale in the RGN Atrium on Nov 30 (12–3 PM). [See past events →](/events/past)",
+        "icon": "🍪",
         "type": "highlight",
         "hasCountdown": false
       }
@@ -48,10 +48,10 @@
   },
   "countdown": {
     "daysLeftLabel": "DAYS LEFT UNTIL",
-    "eventName": "applications close",
-    "todayLabel": "CLOSED",
+    "eventName": "Christmas",
+    "todayLabel": "MERRY",
     "todayIsThe": "",
-    "todayEventName": "general membership stays open"
+    "todayEventName": "Christmas!"
   },
   "quote": {
     "text": "Bridging generations, one connection at a time."

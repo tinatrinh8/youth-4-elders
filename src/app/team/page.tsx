@@ -33,18 +33,18 @@ const teamMembers: TeamMember[] = [
       points: [
         {
           heading: 'Creative connection.',
-          description: 'Designing activities that feel welcoming, calm, and easy to join.'
+          description: 'Designing activities that feel welcoming, calm, and easy to join.',
         },
         {
           heading: 'Volunteer experience.',
-          description: 'Making sure students feel prepared, supported, and confident with seniors.'
+          description: 'Making sure students feel prepared, supported, and confident with seniors.',
         },
         {
           heading: 'Community storytelling.',
-          description: 'Sharing impact stories that highlight the relationships we build.'
-        }
-      ]
-    }
+          description: 'Sharing impact stories that highlight the relationships we build.',
+        },
+      ],
+    },
   },
   {
     name: 'Peter Han',
@@ -59,27 +59,18 @@ const teamMembers: TeamMember[] = [
       points: [
         {
           heading: 'Partnerships & outreach.',
-          description: 'Building relationships with community spaces and campus partners.'
+          description: 'Building relationships with community spaces and campus partners.',
         },
         {
           heading: 'Program structure.',
-          description: 'Keeping sessions organized, consistent, and easy to access.'
+          description: 'Keeping sessions organized, consistent, and easy to access.',
         },
         {
           heading: 'Long-term growth.',
-          description: 'Planning sustainable initiatives that expand our reach responsibly.'
-        }
-      ]
-    }
-  },
-  {
-    name: 'Eamonn Deery',
-    role: 'VP Marketing',
-    category: 'Marketing',
-    yearOfStudy: 3,
-    program: 'Geology',
-    funFact: 'TBD',
-    imageUrl: '/assets/team/eamonn.jpg',
+          description: 'Planning sustainable initiatives that expand our reach responsibly.',
+        },
+      ],
+    },
   },
   {
     name: 'Jenna Smith',
@@ -91,14 +82,6 @@ const teamMembers: TeamMember[] = [
     imageUrl: '/assets/team/jenna.jpg',
   },
   {
-    name: 'April Beaulieu',
-    role: 'VP Bilingual Affairs',
-    category: 'External',
-    yearOfStudy: 3,
-    program: 'Psychology',
-    funFact: 'TBD',
-  },
-  {
     name: 'Lana Tran',
     role: 'Junior VP Finance',
     category: 'Finance',
@@ -106,15 +89,6 @@ const teamMembers: TeamMember[] = [
     program: 'Biomedical Sciences',
     funFact: 'TBD',
     imageUrl: '/assets/team/lana.jpg',
-  },
-  {
-    name: 'Monica Mikhail',
-    role: 'VP Events',
-    category: 'Events',
-    yearOfStudy: 4,
-    program: 'Psychology',
-    funFact: 'TBD',
-    imageUrl: '/assets/team/monica.jpg',
   },
   {
     name: 'Cheyenne Hinds',
@@ -126,10 +100,10 @@ const teamMembers: TeamMember[] = [
     imageUrl: '/assets/team/cheyenne.jpg',
   },
   {
-    name: 'Santino Di Censo',
-    role: 'VP Events',
-    category: 'Events',
-    yearOfStudy: 3,
+    name: 'Makenna Smythe',
+    role: 'Social Media Coordinator',
+    category: 'Marketing',
+    yearOfStudy: 2,
     program: 'Biomedical Sciences',
     funFact: 'TBD',
   },
@@ -161,6 +135,15 @@ const teamMembers: TeamMember[] = [
     imageUrl: '/assets/team/jakob.jpg',
   },
   {
+    name: 'Bradley Dzimiri',
+    role: 'VP Finance',
+    category: 'Finance',
+    yearOfStudy: 3,
+    program: 'Economics',
+    funFact: 'TBD',
+    imageUrl: '/assets/team/bradley.jpg',
+  },
+  {
     name: 'Marly Mikhail',
     role: 'Events Director',
     category: 'Events',
@@ -171,20 +154,107 @@ const teamMembers: TeamMember[] = [
   },
   {
     name: 'Ekin Atacan',
-    role: 'VP Internal',
+    role: 'Internal',
     category: 'Internal',
     yearOfStudy: 3,
     program: 'Translational Molecular Medicine - TMM',
     funFact: 'TBD',
   },
   {
-    name: 'Bradley Dzimiri',
-    role: 'VP Finance',
-    category: 'Finance',
+    name: 'Ayman Nasrallah',
+    role: 'VP Research',
+    category: 'External',
     yearOfStudy: 3,
-    program: 'Economics',
+    program: 'Biomedical Sciences',
     funFact: 'TBD',
-    imageUrl: '/assets/team/bradley.jpg',
+  },
+  {
+    name: 'Ella Duguay',
+    role: 'Bilingual Coordinator',
+    category: 'External',
+    yearOfStudy: 3,
+    program: 'Psychology',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Karen Faltas',
+    role: 'Events Director',
+    category: 'Events',
+    yearOfStudy: 2,
+    program: 'Biomedical Sciences',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Maggie Divok',
+    role: 'VP Marketing',
+    category: 'Marketing',
+    yearOfStudy: 5,
+    program: 'Health Sciences',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Leanna Lin',
+    role: 'Senior Outreach Coordinator',
+    category: 'External',
+    yearOfStudy: 2,
+    program: 'Translational Molecular Medicine - TMM',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Lavenia Mekhael',
+    role: 'Events Director',
+    category: 'Events',
+    yearOfStudy: 1,
+    program: 'Biomedical Sciences',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Farah Mourad',
+    role: 'Student Outreach Coordinator',
+    category: 'External',
+    yearOfStudy: 1,
+    program: 'Biomedical Sciences',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Nicole Kulczynski',
+    role: 'Senior Outreach Director',
+    category: 'External',
+    yearOfStudy: 2,
+    program: 'Biomedical Sciences',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Aliyah Olugbade',
+    role: 'Events Director',
+    category: 'Events',
+    yearOfStudy: 2,
+    program: 'Biomedical Sciences',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Joseph Ojo',
+    role: 'Director of Photography',
+    category: 'Marketing',
+    yearOfStudy: 3,
+    program: 'Biomedical Sciences',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Zalanda Khan',
+    role: 'Marketing Director',
+    category: 'Marketing',
+    yearOfStudy: 1,
+    program: 'Biomedical Sciences',
+    funFact: 'TBD',
+  },
+  {
+    name: 'Santino Di Censo',
+    role: 'Events',
+    category: 'Events',
+    yearOfStudy: 3,
+    program: 'Biomedical Sciences',
+    funFact: 'TBD',
   },
 ]
 
@@ -237,14 +307,12 @@ const EXISTING_TEAM_PHOTOS = new Set([
   '/assets/team/anwyn.jpg',
   '/assets/team/bradley.jpg',
   '/assets/team/cheyenne.jpg',
-  '/assets/team/eamonn.jpg',
   '/assets/team/jakob.jpg',
   '/assets/team/jenna.jpg',
   '/assets/team/julia.jpg',
   '/assets/team/lana.jpg',
   '/assets/team/leyna.jpg',
   '/assets/team/marly.jpg',
-  '/assets/team/monica.jpg',
   '/assets/team/peter.jpg',
 ])
 
@@ -254,12 +322,10 @@ function resolveTeamPhoto(imageUrl?: string) {
 }
 
 function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part[0]?.toUpperCase() ?? '')
-    .join('')
+  const parts = name.split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0][0]?.toUpperCase() ?? '?'
+  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase()
 }
 
 function useScrollReveal<T extends HTMLElement>(rootMargin = '0px 0px -10% 0px') {

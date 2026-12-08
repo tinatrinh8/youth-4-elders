@@ -94,6 +94,7 @@ const CLUB_RECAP_ONLY = new Set([
   'bingo-night-2026',
   'card-making-2026',
   'board-game-seniors-2026',
+  'bake-sale-2026',
 ])
 
 /** List-card cover photos (kept under /assets/events/past for clarity). */
@@ -107,6 +108,7 @@ const CLUB_CARD_COVERS: Record<string, string> = {
   'sips-samples': '/assets/events/past/sips-samples.jpg',
   'card-making-2026': '/assets/events/past/card-making-2026.jpg',
   'board-game-seniors-2026': '/assets/events/past/board-game-seniors-2026.jpg',
+  'bake-sale-2026': '/assets/events/past/bake-sale-2026.jpg',
   'technology-workshop-session-1': '/assets/events/past/technology-workshop-session-1.jpg',
   'technology-workshop-session-2': `${GALLERY}/technology-workshop/session-1/photo-14.jpg`,
   'technology-workshop-session-3': `${GALLERY}/technology-workshop/session-1/photo-14.jpg`,
@@ -114,6 +116,97 @@ const CLUB_CARD_COVERS: Record<string, string> = {
 
 export function isClubRecapOnly(eventId: string): boolean {
   return CLUB_RECAP_ONLY.has(eventId)
+}
+
+export type ClubSocialLink = {
+  label: string
+  href: string
+  /** Optional thumbnail for an in-page Instagram preview card */
+  previewImage?: string
+  /** Short caption under the preview */
+  caption?: string
+}
+
+/** Instagram (or other) posts that showcase what happened. */
+const CLUB_SOCIAL_LINKS: Record<string, ClubSocialLink[]> = {
+  'bingo-night-2026': [
+    {
+      label: 'Announcement',
+      href: 'https://www.instagram.com/p/DWjr1SjgVd1/',
+      previewImage: '/assets/events/past/bingo-night-2026.jpg',
+      caption: 'See the post',
+    },
+  ],
+  'krispy-kreme-2026': [
+    {
+      label: 'Announcement',
+      href: 'https://www.instagram.com/p/DT3ly0DD9nm/',
+      previewImage: '/assets/events/past/krispy kreme.png',
+      caption: 'See the post',
+    },
+  ],
+  'club-fair': [
+    {
+      label: 'Announcement',
+      href: 'https://www.instagram.com/p/DTc_Y9QDVn4/',
+      previewImage: '/assets/events/past/club-fair.png',
+      caption: 'See the post',
+    },
+  ],
+  spikeball: [
+    {
+      label: 'Event recap',
+      href: 'https://www.instagram.com/p/DTy5lMrjfu0/',
+      previewImage: '/assets/events/past/spikeball.jpg',
+      caption: 'See the post',
+    },
+  ],
+  'board-game-seniors-2026': [
+    {
+      label: 'Event recap',
+      href: 'https://www.instagram.com/p/DgOzh8phUI5/',
+      previewImage: '/assets/events/past/board-game-seniors-2026.jpg',
+      caption: 'See the post',
+    },
+  ],
+  'card-making-2026': [
+    {
+      label: 'Announcement',
+      href: 'https://www.instagram.com/p/Dem47NioKDN/',
+      previewImage: '/assets/events/past/card-making-2026.jpg',
+      caption: 'See the post',
+    },
+  ],
+  'build-a-bouquet-2026': [
+    {
+      label: 'Event recap',
+      href: 'https://www.instagram.com/p/DUwMsmfkQ5s/',
+      previewImage: '/assets/events/past/build-a-bouquet-2026.jpg',
+      caption: 'See the post',
+    },
+    {
+      label: 'Announcement',
+      href: 'https://www.instagram.com/p/DUYs2fQEQJg/',
+      caption: 'See the post',
+    },
+  ],
+  'technology-workshop-session-1': [
+    {
+      label: 'Event recap',
+      href: 'https://www.instagram.com/p/DQZY4woEZI9/',
+      previewImage: '/assets/events/past/technology-workshop-session-1.jpg',
+      caption: 'Fall 2025 literacy wrap-up',
+    },
+  ],
+}
+
+export function getClubSocialLinks(eventId: string): ClubSocialLink[] {
+  return CLUB_SOCIAL_LINKS[eventId] ?? []
+}
+
+/** @deprecated Prefer getClubSocialLinks */
+export function getClubSocialLink(eventId: string): ClubSocialLink | undefined {
+  return getClubSocialLinks(eventId)[0]
 }
 
 /** Featured video recap(s) shown above the photo gallery. */
@@ -211,6 +304,8 @@ const CLUB_MEMORY_BLURBS: Record<string, string> = {
     'Drop-in card making in the UCU lobby — notes for seniors and a little fundraising.',
   'board-game-seniors-2026':
     'Board games at Glebe House to close out the fall 2026 session.',
+  'bake-sale-2026':
+    'Bake sale in the RGN Atrium — treats and fundraising for Y4E.',
   'technology-workshop-session-1':
     'Fall tech literacy Fridays at Abbotsford — phones, apps, and lots of hands-on examples.',
   'technology-workshop-session-2':

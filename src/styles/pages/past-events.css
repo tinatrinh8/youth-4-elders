@@ -884,6 +884,50 @@ body.past-gallery-page-open #site-root > main {
 .friday-lesson-card.is-in .friday-board-item:nth-child(5) { transition-delay: 0.6s; }
 .friday-lesson-card.is-in .friday-board-item:nth-child(6) { transition-delay: 0.68s; }
 
+/* Instagram / social post chips on past-event cards */
+.past-social-btn {
+  transform: translate3d(0, 0, 0) scale(1);
+  box-shadow: 0 1px 0 rgba(98, 32, 47, 0.08);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease,
+    filter 0.22s ease;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.past-social-btn-icon {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.past-social-btn:hover {
+  transform: translate3d(0, -2px, 0) scale(1.03);
+  box-shadow: 0 8px 18px rgba(98, 32, 47, 0.16);
+  filter: brightness(1.02);
+}
+
+.past-social-btn:hover .past-social-btn-icon {
+  transform: translate3d(2px, -2px, 0);
+}
+
+.past-social-btn:active {
+  transform: translate3d(0, 1px, 0) scale(0.96);
+  box-shadow: 0 1px 0 rgba(98, 32, 47, 0.1);
+  filter: brightness(0.97);
+  transition-duration: 0.1s;
+}
+
+.past-social-btn:active .past-social-btn-icon {
+  transform: translate3d(0, 0, 0) scale(0.92);
+  transition-duration: 0.1s;
+}
+
+.past-social-btn:focus-visible {
+  outline: 2px solid var(--color-brown-dark);
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .friday-lessons-header,
   .friday-title-rule,
@@ -892,7 +936,9 @@ body.past-gallery-page-open #site-root > main {
   .friday-lesson-slides,
   .friday-board-item,
   .friday-lessons-progress-bar,
-  .friday-carousel-slide {
+  .friday-carousel-slide,
+  .past-social-btn,
+  .past-social-btn-icon {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;

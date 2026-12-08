@@ -5,9 +5,7 @@ import Image from 'next/image'
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { usePathname } from 'next/navigation'
-
-type SiteLocale = 'en' | 'fr'
-const LOCALE_STORAGE_KEY = 'y4e-locale'
+import { useSiteLocale } from '@/lib/siteLocale'
 
 export default function NavigationBar() {
   const [hoveredDropdown, setHoveredDropdown] = useState<string | null>(null)
@@ -16,11 +14,19 @@ export default function NavigationBar() {
   const [mobileMenuPhase, setMobileMenuPhase] = useState<'closed' | 'opening' | 'open' | 'closing'>('closed')
   const [mobileDropdownOpen, setMobileDropdownOpen] = useState(false)
   const [mobileEventsOpen, setMobileEventsOpen] = useState(false)
-  const [mounted, setMounted] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
   const [memorySheetOpen, setMemorySheetOpen] = useState(false)
-  const [locale, setLocale] = useState<SiteLocale>('en')
+  const { locale, setSiteLocale, mounted, t } = useSiteLocale()
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  // French labels are longer — use the drawer on phone + tablet; full links from lg up.
+  const drawerBreakpointClass = locale === 'fr' ? 'lg:hidden' : 'md:hidden'
+  const inlineNavBreakpointClass = locale === 'fr' ? 'hidden lg:flex' : 'hidden md:flex'
+  const navLinkClass =
+    locale === 'fr'
+      ? 'text-sm xl:text-[0.95rem] font-medium whitespace-nowrap px-2 py-1.5 xl:px-2.5 xl:py-2'
+      : 'text-sm lg:text-base font-medium whitespace-nowrap px-1.5 py-1.5 lg:px-3 lg:py-2'
+  const desktopNavGapClass =
+    locale === 'fr' ? 'gap-2 xl:gap-5' : 'gap-2 lg:gap-8'
   const tapNavRef = useRef(false)
   const whoWeAreDropdownRef = useRef<HTMLDivElement>(null)
   const eventsDropdownRef = useRef<HTMLDivElement>(null)
@@ -173,26 +179,6 @@ export default function NavigationBar() {
 
   const navColors = getNavbarColors()
 
-  useEffect(() => {
-    setMounted(true)
-    try {
-      const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY)
-      if (saved === 'en' || saved === 'fr') setLocale(saved)
-    } catch {
-      // ignore storage errors
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!mounted) return
-    document.documentElement.lang = locale
-    try {
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
-    } catch {
-      // ignore storage errors
-    }
-  }, [locale, mounted])
-
   // Light nav bars use dark text; dark nav bars use cream text.
   const isLightNav =
     isJoinUsPage || isContactPage || isClubInfoPage || isUpcomingEventsPage || isPastEventsPage
@@ -202,13 +188,13 @@ export default function NavigationBar() {
       ? 'var(--color-olive)'
       : 'var(--color-brown-dark)'
 
-  const renderLanguageToggle = (key: string, size: 'default' | 'compact' = 'default') => (
+  const renderLanguageToggle = (key: string, size: 'default' | 'compact' | 'tiny' = 'default') => (
     <div
       key={key}
       role="group"
       aria-label="Language"
       className={`nav-lang-toggle flex items-center rounded-full border flex-shrink-0 ${
-        size === 'compact' ? 'p-1 w-fit' : 'p-0.5'
+        size === 'tiny' ? 'p-0.5 w-fit' : size === 'compact' ? 'p-1 w-fit' : 'p-0.5'
       }`}
       style={{
         borderColor: navColors.text,
@@ -226,12 +212,14 @@ export default function NavigationBar() {
             type="button"
             aria-pressed={active}
             aria-label={code === 'en' ? 'English' : 'Français'}
-            title={code === 'fr' ? 'Version française à venir' : 'English'}
-            onClick={() => setLocale(code)}
+            title={code === 'fr' ? 'Français' : 'English'}
+            onClick={() => setSiteLocale(code)}
             className={`rounded-full font-bold tracking-wide transition-colors duration-200 ${
-              size === 'compact'
-                ? 'px-3.5 py-1.5 text-sm'
-                : 'px-2.5 py-1 text-[11px] lg:text-xs'
+              size === 'tiny'
+                ? 'px-2 py-0.5 text-[10px] leading-none'
+                : size === 'compact'
+                  ? 'px-3.5 py-1.5 text-sm'
+                  : 'px-2.5 py-1 text-[11px] lg:text-xs'
             }`}
             style={{
               fontFamily: 'var(--font-kollektif)',
@@ -342,13 +330,13 @@ export default function NavigationBar() {
   }, [isTablet, hoveredDropdown])
 
   const whoWeAreSubmenu = [
-    { href: '/club-info', label: 'Club Info' },
-    { href: '/partner', label: 'Partner Page' },
-    { href: '/team', label: 'Meet the Team' },
+    { href: '/club-info', label: t.nav.clubInfo },
+    { href: '/partner', label: t.nav.partners },
+    { href: '/team', label: t.nav.team },
   ]
   const eventsSubmenu = [
-    { href: '/events/upcoming', label: 'Upcoming Events' },
-    { href: '/events/past', label: 'Past Events' }
+    { href: '/events/upcoming', label: t.nav.upcoming },
+    { href: '/events/past', label: t.nav.past },
   ]
 
   if (isPastGalleryPage) return null
@@ -373,8 +361,8 @@ export default function NavigationBar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-5 lg:px-8 flex items-center justify-between w-full">
         {/* Logo on the left */}
-        <div className="flex items-center flex-shrink-0">
-          <Link href="/" className="flex items-center">
+        <div className="flex min-w-0 flex-1 items-center overflow-hidden pr-2">
+          <Link href="/" className="flex min-w-0 items-center">
             <span
               className="mr-1.5 lg:mr-2 flex items-center justify-center flex-shrink-0 w-8 h-8 lg:w-10 lg:h-10"
               style={
@@ -410,7 +398,11 @@ export default function NavigationBar() {
               />
             </span>
             <span 
-              className="text-xl lg:text-2xl font-bold italic"
+              className={`font-bold italic truncate ${
+                locale === 'fr'
+                  ? 'hidden md:inline text-xl lg:text-2xl'
+                  : 'text-lg sm:text-xl lg:text-2xl'
+              }`}
               style={{ 
                 fontFamily: 'var(--font-vintage-stylist)', 
                 color: navColors.text,
@@ -422,32 +414,40 @@ export default function NavigationBar() {
           </Link>
         </div>
 
-        {/* Mobile Menu Button — language toggle lives inside the slide-out drawer */}
-        <button
-          className="md:hidden flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200"
-          style={{
-            color: navColors.text,
-            background: mobileMenuOpen ? 'rgba(255, 255, 255, 0.1)' : 'transparent'
-          }}
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Toggle menu"
-        >
-          {mobileMenuOpen ? (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+        {/* Phone (+ French tablet): language + menu */}
+        <div className={`${drawerBreakpointClass} flex items-center gap-1.5 md:gap-2 flex-shrink-0`}>
+          <span className="md:hidden">{renderLanguageToggle('mobile-bar', 'tiny')}</span>
+          {locale === 'fr' && (
+            <span className="hidden md:inline-flex lg:hidden">
+              {renderLanguageToggle('tablet-bar', 'compact')}
+            </span>
           )}
-        </button>
+          <button
+            className="flex items-center justify-center w-9 h-9 md:w-10 md:h-10 rounded-full transition-all duration-200"
+            style={{
+              color: navColors.text,
+              background: mobileMenuOpen ? 'rgba(255, 255, 255, 0.1)' : 'transparent'
+            }}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
+        </div>
 
-        {/* Desktop Navigation links */}
-        <div className="hidden md:flex min-w-0 items-center gap-2 lg:gap-8 relative">
+        {/* Desktop inline links (English from md; French from lg) */}
+        <div className={`${inlineNavBreakpointClass} min-w-0 flex-1 items-center justify-end relative ${desktopNavGapClass}`}>
           <Link 
-            href="/"
-            className="text-sm lg:text-base font-medium whitespace-nowrap px-1.5 py-1.5 lg:px-3 lg:py-2"
+            href="/" 
+            className={navLinkClass}
             style={{ 
               color: navColors.text,
               fontFamily: 'var(--font-kollektif)',
@@ -460,7 +460,7 @@ export default function NavigationBar() {
               e.currentTarget.style.color = navColors.text
             }}
           >
-            Home
+            {t.nav.home}
           </Link>
           
           <div 
@@ -477,7 +477,7 @@ export default function NavigationBar() {
           >
             <button
               type="button"
-              className="text-sm lg:text-base font-medium whitespace-nowrap px-1.5 py-1.5 lg:px-3 lg:py-2 flex items-center gap-1 cursor-pointer"
+              className={`${navLinkClass} flex items-center gap-1 cursor-pointer`}
               style={{ 
                 color: hoveredDropdown === 'who-we-are' ? navColors.hover : navColors.text,
                 fontFamily: 'var(--font-kollektif)',
@@ -498,7 +498,7 @@ export default function NavigationBar() {
                 e.currentTarget.style.color = navColors.text
               }}
             >
-              Who We Are
+              {t.nav.whoWeAre}
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
@@ -559,7 +559,7 @@ export default function NavigationBar() {
           
           <Link 
             href="/join-us"
-            className="text-sm lg:text-base font-medium whitespace-nowrap px-1.5 py-1.5 lg:px-3 lg:py-2"
+            className={navLinkClass}
             style={{ 
               color: navColors.text,
               fontFamily: 'var(--font-kollektif)',
@@ -572,7 +572,7 @@ export default function NavigationBar() {
               e.currentTarget.style.color = navColors.text
             }}
           >
-            Get Involved
+            {t.nav.getInvolved}
           </Link>
           
           <div 
@@ -589,7 +589,7 @@ export default function NavigationBar() {
           >
             <button
               type="button"
-              className="text-sm lg:text-base font-medium whitespace-nowrap px-1.5 py-1.5 lg:px-3 lg:py-2 flex items-center gap-1 cursor-pointer"
+              className={`${navLinkClass} flex items-center gap-1 cursor-pointer`}
               style={{ 
                 color: hoveredDropdown === 'events' ? navColors.hover : navColors.text,
                 fontFamily: 'var(--font-kollektif)',
@@ -610,7 +610,7 @@ export default function NavigationBar() {
                 e.currentTarget.style.color = navColors.text
               }}
             >
-              Events
+              {t.nav.events}
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
@@ -626,7 +626,7 @@ export default function NavigationBar() {
             {/* Dropdown Menu */}
             {(hoveredDropdown === 'events' || closingDropdown === 'events') && (
               <div 
-                className="absolute top-full right-0 left-auto xl:left-0 xl:right-auto w-48 rounded-2xl shadow-xl z-[110] overflow-hidden"
+                className="absolute top-full right-0 left-auto xl:left-0 xl:right-auto w-56 rounded-2xl shadow-xl z-[110] overflow-hidden"
                 style={{ 
                   background: navColors.dropdownBackground || 'var(--color-cream)', 
                   border: `1px solid ${navColors.dropdownBorder || 'var(--color-brown-dark)'}`,
@@ -641,46 +641,29 @@ export default function NavigationBar() {
                 }}
               >
                 <div className="py-2">
-                  <Link
-                    href="/events/upcoming"
-                    className="block px-4 py-3 text-sm"
-                    style={{ 
-                      color: navColors.dropdownText || 'var(--color-brown-dark)',
-                      fontFamily: 'var(--font-kollektif)',
-                      background: 'transparent',
-                      transition: 'background 0.3s ease, color 0.3s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = navColors.dropdownHover || 'rgba(73, 47, 30, 0.1)'
-                      e.currentTarget.style.color = navColors.dropdownHoverText || navColors.dropdownText || 'var(--color-brown-dark)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'transparent'
-                      e.currentTarget.style.color = navColors.dropdownText || 'var(--color-brown-dark)'
-                    }}
-                  >
-                    Upcoming Events
-                  </Link>
-                  <Link
-                    href="/events/past"
-                    className="block px-4 py-3 text-sm"
-                    style={{ 
-                      color: navColors.dropdownText || 'var(--color-brown-dark)',
-                      fontFamily: 'var(--font-kollektif)',
-                      background: 'transparent',
-                      transition: 'background 0.3s ease, color 0.3s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = navColors.dropdownHover || 'rgba(73, 47, 30, 0.1)'
-                      e.currentTarget.style.color = navColors.dropdownHoverText || navColors.dropdownText || 'var(--color-brown-dark)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'transparent'
-                      e.currentTarget.style.color = navColors.dropdownText || 'var(--color-brown-dark)'
-                    }}
-                  >
-                    Past Events
-                  </Link>
+                  {eventsSubmenu.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="block px-4 py-3 text-sm"
+                      style={{ 
+                        color: navColors.dropdownText || 'var(--color-brown-dark)',
+                        fontFamily: 'var(--font-kollektif)',
+                        background: 'transparent',
+                        transition: 'background 0.3s ease, color 0.3s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = navColors.dropdownHover || 'rgba(73, 47, 30, 0.1)'
+                        e.currentTarget.style.color = navColors.dropdownHoverText || navColors.dropdownText || 'var(--color-brown-dark)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'transparent'
+                        e.currentTarget.style.color = navColors.dropdownText || 'var(--color-brown-dark)'
+                      }}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
                 </div>
               </div>
             )}
@@ -688,7 +671,7 @@ export default function NavigationBar() {
           
           <Link 
             href="/contact"
-            className="text-sm lg:text-base font-medium whitespace-nowrap px-1.5 py-1.5 lg:px-3 lg:py-2"
+            className={navLinkClass}
             style={{ 
               color: navColors.text,
               fontFamily: 'var(--font-kollektif)',
@@ -701,7 +684,7 @@ export default function NavigationBar() {
               e.currentTarget.style.color = navColors.text
             }}
           >
-            Contact
+            {t.nav.contact}
           </Link>
 
           {renderLanguageToggle('desktop')}
@@ -710,7 +693,7 @@ export default function NavigationBar() {
     </nav>
       {mounted && createPortal(
         <div
-          className="md:hidden fixed inset-0 z-[400] overflow-hidden"
+          className={`${drawerBreakpointClass} fixed inset-0 z-[400] overflow-hidden`}
           style={{ pointerEvents: mobileMenuPhase === 'closed' ? 'none' : 'auto' }}
           aria-hidden={mobileMenuPhase === 'closed'}
         >
@@ -792,7 +775,7 @@ export default function NavigationBar() {
                   style={{ color: navColors.text, fontFamily: 'var(--font-kollektif)', background: 'transparent' }}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Home
+                  {t.nav.home}
                 </Link>
 
                 <div className="flex flex-col">
@@ -802,7 +785,7 @@ export default function NavigationBar() {
                     className="flex items-center justify-between rounded-lg px-4 py-3 text-base font-medium"
                     style={{ color: navColors.text, fontFamily: 'var(--font-kollektif)', background: 'transparent' }}
                   >
-                    <span>Who We Are</span>
+                    <span>{t.nav.whoWeAre}</span>
                     <svg
                       className={`h-4 w-4 transition-transform duration-200 ${mobileDropdownOpen ? 'rotate-180' : ''}`}
                       fill="none"
@@ -841,7 +824,7 @@ export default function NavigationBar() {
                   style={{ color: navColors.text, fontFamily: 'var(--font-kollektif)', background: 'transparent' }}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Get Involved
+                  {t.nav.getInvolved}
                 </Link>
 
                 <div className="flex flex-col">
@@ -851,7 +834,7 @@ export default function NavigationBar() {
                     className="flex items-center justify-between rounded-lg px-4 py-3 text-base font-medium"
                     style={{ color: navColors.text, fontFamily: 'var(--font-kollektif)', background: 'transparent' }}
                   >
-                    <span>Events</span>
+                    <span>{t.nav.events}</span>
                     <svg
                       className={`h-4 w-4 transition-transform duration-200 ${mobileEventsOpen ? 'rotate-180' : ''}`}
                       fill="none"
@@ -890,7 +873,7 @@ export default function NavigationBar() {
                   style={{ color: navColors.text, fontFamily: 'var(--font-kollektif)', background: 'transparent' }}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Contact
+                  {t.nav.contact}
                 </Link>
 
                 <div
@@ -901,7 +884,7 @@ export default function NavigationBar() {
                     className="mb-2.5 text-xs font-semibold uppercase tracking-wider opacity-80"
                     style={{ fontFamily: 'var(--font-kollektif)', color: navColors.text }}
                   >
-                    Language / Langue
+                    {t.nav.language}
                   </p>
                   {renderLanguageToggle('mobile-drawer', 'compact')}
                 </div>

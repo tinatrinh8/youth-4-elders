@@ -54,6 +54,41 @@
   to { opacity: 0; }
 }
 
+/* Shared drawer motion (phone always; French also on tablet) */
+.nav-mobile-drawer {
+  transform: translate3d(100%, 0, 0);
+  -webkit-transform: translate3d(100%, 0, 0);
+}
+
+.nav-mobile-drawer.is-opening {
+  animation: navDrawerIn 0.5s ease-in-out both;
+}
+
+.nav-mobile-drawer.is-open {
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+}
+
+.nav-mobile-drawer.is-closing {
+  animation: navDrawerOut 0.5s ease-in-out both;
+}
+
+.nav-mobile-scrim {
+  opacity: 0;
+}
+
+.nav-mobile-scrim.is-opening {
+  animation: navScrimIn 0.5s ease-in-out both;
+}
+
+.nav-mobile-scrim.is-open {
+  opacity: 1;
+}
+
+.nav-mobile-scrim.is-closing {
+  animation: navScrimOut 0.5s ease-in-out both;
+}
+
 /* Mobile Navigation Margins */
 @media (max-width: 767px) {
   .nav-mobile-margins {
@@ -63,42 +98,13 @@
     margin-bottom: 1rem !important;
   }
 
-  .nav-mobile-drawer {
-    transform: translate3d(100%, 0, 0);
-    -webkit-transform: translate3d(100%, 0, 0);
-  }
-
-  .nav-mobile-drawer.is-opening {
-    animation: navDrawerIn 0.5s ease-in-out both;
-  }
-
-  .nav-mobile-drawer.is-open {
-    transform: translate3d(0, 0, 0);
-    -webkit-transform: translate3d(0, 0, 0);
-  }
-
-  .nav-mobile-drawer.is-closing {
-    animation: navDrawerOut 0.5s ease-in-out both;
-  }
-
-  .nav-mobile-scrim {
-    opacity: 0;
-  }
-
-  .nav-mobile-scrim.is-opening {
-    animation: navScrimIn 0.5s ease-in-out both;
-  }
-
-  .nav-mobile-scrim.is-open {
-    opacity: 1;
-  }
-
-  .nav-mobile-scrim.is-closing {
-    animation: navScrimOut 0.5s ease-in-out both;
+  .nav-lang-toggle button {
+    min-height: 1.5rem;
+    min-width: 1.75rem;
   }
 }
 
-/* Tablet: same desktop pill nav, tighter so it fits */
+/* Tablet: same desktop pill nav for English; French uses drawer instead */
 @media (min-width: 768px) and (max-width: 1023px) {
   .nav-mobile-margins {
     margin-left: 1.25rem !important;

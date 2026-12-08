@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
 import homeContent from '@/content/home.json'
+import { useSiteLocale } from '@/lib/siteLocale'
 // Types for future Contentful integration
 // import type { Entry } from 'contentful'
 // import type { ClubUpdateSkeleton } from '@/types/clubUpdates'
@@ -44,6 +45,7 @@ function withRichText(text: string) {
 }
 
 export default function Home() {
+  const { locale, t } = useSiteLocale()
   const [showModal, setShowModal] = useState(false)
   const [isClosing, setIsClosing] = useState(false)
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
@@ -86,7 +88,10 @@ export default function Home() {
     clubUpdates: { updates: ClubUpdate[] }
     countdown: { daysLeftLabel: string; eventName: string; todayLabel: string; todayIsThe: string; todayEventName: string }
   }
-  const clubUpdates: ClubUpdate[] = content.clubUpdates.updates
+  const clubUpdates: ClubUpdate[] = t.home.updates.map(update => ({
+    ...update,
+    type: 'highlight' as const,
+  }))
 
   useEffect(() => {
     // Show modal after 6 seconds on page load
@@ -191,8 +196,8 @@ export default function Home() {
   }, [])
 
   useEffect(() => {
-    // Team role applications close end of day Sept 25, 2026
-    const targetDate = new Date(2026, 8, 26, 0, 0, 0)
+    // Countdown to Christmas Day 2026
+    const targetDate = new Date(2026, 11, 25, 0, 0, 0)
 
     const calculateTimeLeft = () => {
       const difference = targetDate.getTime() - Date.now()
@@ -342,7 +347,9 @@ export default function Home() {
             <div className="washi-tape washi-tape-olive -top-2 right-10 rotate-3" aria-hidden />
 
             <p
-              className="inline-block mb-4 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] -rotate-2"
+              className={`inline-block mb-4 px-3 py-1 font-bold uppercase -rotate-2 ${
+                locale === 'fr' ? 'text-[9px] tracking-[0.14em]' : 'text-[10px] tracking-[0.18em]'
+              }`}
               style={{
                 fontFamily: 'var(--font-kollektif)',
                 color: 'var(--color-olive)',
@@ -351,21 +358,25 @@ export default function Home() {
                 background: 'var(--color-pink-light)',
               }}
             >
-              let’s connect
+              {t.modal.badge}
             </p>
 
             <h2
-              className="text-3xl md:text-[2.5rem] font-bold mb-3 leading-tight"
+              className={`font-bold mb-3 leading-tight ${
+                locale === 'fr' ? 'text-2xl md:text-[2.1rem]' : 'text-3xl md:text-[2.5rem]'
+              }`}
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
             >
-              {content.modal.headline}
+              {t.modal.headline}
             </h2>
 
             <p
-              className="text-base md:text-lg mb-7 leading-relaxed max-w-sm mx-auto"
+              className={`mb-7 leading-relaxed max-w-sm mx-auto ${
+                locale === 'fr' ? 'text-sm md:text-base' : 'text-base md:text-lg'
+              }`}
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-dark)' }}
             >
-              {content.modal.body}
+              {t.modal.body}
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch justify-center gap-3 mb-5">
@@ -414,7 +425,7 @@ export default function Home() {
                 textDecorationStyle: 'wavy',
               }}
             >
-              {content.modal.noThanks}
+              {t.modal.noThanks}
             </button>
           </div>
         </div>
@@ -488,7 +499,7 @@ export default function Home() {
             color: 'var(--color-olive)',
             textShadow: '2px 2px 4px rgba(0,0,0,0.1)'
           }}>
-            ... is now live !
+            {t.home.heroTagline}
           </p>
         </div>
 
@@ -552,17 +563,17 @@ export default function Home() {
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-olive-light)' }}
               data-animate-id="mission-headline"
             >
-              {['Nothing', 'great', 'is', 'built', 'alone.'].map((word, i) => (
+              {t.home.missionHeadlineWords.map((word, i) => (
                 <span
-                  key={i}
+                  key={`${locale}-${i}-${word}`}
                   className={visibleElements.has('mission-headline') ? 'word-fade-in-up-blur' : ''}
                   style={{
                     animationDelay: visibleElements.has('mission-headline') ? `${i * 0.12}s` : undefined,
                     opacity: visibleElements.has('mission-headline') ? undefined : 0,
-                    fontStyle: i === 4 ? 'italic' : undefined,
+                    fontStyle: i === t.home.missionHeadlineWords.length - 1 ? 'italic' : undefined,
                   }}
                 >
-                  {word}{i < 4 ? '\u00A0' : ''}
+                  {word}{i < t.home.missionHeadlineWords.length - 1 ? '\u00A0' : ''}
                 </span>
               ))}
             </h2>
@@ -574,7 +585,7 @@ export default function Home() {
             style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive-light)' }}
             data-animate-id="mission-description"
           >
-            {content.mission.description}
+            {t.home.missionDescription}
           </p>
         </div>
       </section>
@@ -587,8 +598,8 @@ export default function Home() {
           style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
           data-animate-id="club-updates-heading"
         >
-          {['Current', 'Club'].map((word, wi) => (
-            <span key={wi}>
+          {t.home.updatesHeadingWords.map((word, wi) => (
+            <span key={`${locale}-uw-${wi}`}>
               <span
                 className={visibleElements.has('club-updates-heading') ? 'word-fade-in-up-blur' : ''}
                 style={{
@@ -599,21 +610,23 @@ export default function Home() {
               >
                 {word}
               </span>
-              {wi < 1 ? '\u00A0' : '\u00A0'}
+              {'\u00A0'}
             </span>
           ))}
           <span style={{ fontFamily: 'var(--font-leiko)', fontStyle: 'italic' }}>
-            {'Updates'.split('').map((letter, i) => (
+            {t.home.updatesHeadingItalic.split('').map((letter, i) => (
               <span
-                key={i}
+                key={`${locale}-ui-${i}`}
                 className={visibleElements.has('club-updates-heading') ? 'word-fade-in-up-blur' : ''}
                 style={{
                   display: 'inline-block',
-                  animationDelay: visibleElements.has('club-updates-heading') ? `${1.05 + i * 0.055}s` : undefined,
+                  animationDelay: visibleElements.has('club-updates-heading')
+                    ? `${t.home.updatesHeadingWords.length * 0.45 + i * 0.055}s`
+                    : undefined,
                   opacity: visibleElements.has('club-updates-heading') ? undefined : 0,
                 }}
               >
-                {letter}
+                {letter === ' ' ? '\u00A0' : letter}
               </span>
             ))}
           </span>
@@ -753,7 +766,7 @@ export default function Home() {
                           letterSpacing: '0.1em'
                         }}
                       >
-                        {content.countdown.daysLeftLabel}
+                        {t.home.countdown.daysLeftLabel}
                       </p>
                       <p 
                         className="text-xl md:text-2xl lg:text-3xl font-bold italic"
@@ -762,7 +775,7 @@ export default function Home() {
                           color: 'var(--color-brown-dark)'
                         }}
                       >
-                        {content.countdown.eventName}
+                        {t.home.countdown.eventName}
                       </p>
                     </div>
                   </>
@@ -784,24 +797,12 @@ export default function Home() {
                             color: 'var(--color-cream)',
                           }}
                         >
-                          {content.countdown.todayLabel}
+                          {t.home.countdown.todayLabel}
                         </div>
                       </div>
                     </div>
 
                     <div className="home-countdown-open-copy space-y-1 px-2">
-                      {content.countdown.todayIsThe ? (
-                        <p
-                          className="home-countdown-open-kicker text-base md:text-lg"
-                          style={{
-                            fontFamily: 'var(--font-leiko)',
-                            color: 'var(--color-brown-dark)',
-                            opacity: 0.85,
-                          }}
-                        >
-                          {content.countdown.todayIsThe}
-                        </p>
-                      ) : null}
                       <p
                         className="home-countdown-open-title text-2xl md:text-3xl font-bold"
                         style={{
@@ -809,7 +810,7 @@ export default function Home() {
                           color: 'var(--color-brown-dark)',
                         }}
                       >
-                        {content.countdown.todayEventName}
+                        {t.home.countdown.todayEventName}
                       </p>
                     </div>
                   </>
@@ -859,7 +860,7 @@ export default function Home() {
                 fontStyle: 'italic'
               }}
             >
-              {content.quote.text}
+              {t.home.quote}
             </p>
           </div>
         </div>
@@ -874,13 +875,13 @@ export default function Home() {
               className="home-events-marquee text-9xl md:text-[11rem] lg:text-[14rem] xl:text-[16rem] font-bold opacity-20 px-8"
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)', display: 'inline-block' }}
             >
-              Our Events
+              {t.home.events.sectionTitle}
             </h2>
             <h2 
               className="home-events-marquee text-9xl md:text-[11rem] lg:text-[14rem] xl:text-[16rem] font-bold opacity-20 px-8"
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)', display: 'inline-block' }}
             >
-              Our Events
+              {t.home.events.sectionTitle}
             </h2>
           </div>
         </div>
@@ -896,15 +897,15 @@ export default function Home() {
               onMouseLeave={collapseEventCard}
             >
               <div className="relative h-full w-full min-h-[500px] overflow-hidden">
-                <Image src="/assets/abbott.JPG" alt="Workshop Series" fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                <Image src="/assets/abbott.JPG" alt={t.home.events.cards[0].title} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
               </div>
               <div className="absolute bottom-0 left-0 right-0 group-hover:pb-8 transition-all duration-500" style={{ background: 'var(--color-brown-dark)', padding: '1.5rem' }}>
                 <h3 className="text-xl font-bold mb-1" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>
-                  {content.events.cards[0].title}
+                  {t.home.events.cards[0].title}
                 </h3>
                 <div className="event-details overflow-hidden transition-all duration-500 ease-out" style={{ maxHeight: '0', opacity: '0' }}>
-                  <p className="text-sm mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{content.events.cards[0].date}</p>
-                  <p className="text-xs leading-relaxed" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{content.events.cards[0].description}</p>
+                  <p className="text-sm mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{t.home.events.cards[0].date}</p>
+                  <p className="text-xs leading-relaxed" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{t.home.events.cards[0].description}</p>
                 </div>
               </div>
             </div>
@@ -918,15 +919,15 @@ export default function Home() {
               onMouseLeave={collapseEventCard}
             >
               <div className="relative h-full w-full min-h-[500px] overflow-hidden">
-                <Image src="/assets/kreme.JPG" alt="Krispy Kreme Fundraiser" fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                <Image src="/assets/kreme.JPG" alt={t.home.events.cards[1].title} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
               </div>
               <div className="absolute bottom-0 left-0 right-0 group-hover:pb-8 transition-all duration-500" style={{ background: 'var(--color-brown-dark)', padding: '1.5rem' }}>
                 <h3 className="text-xl font-bold mb-1" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>
-                  {content.events.cards[1].title}
+                  {t.home.events.cards[1].title}
                 </h3>
                 <div className="event-details overflow-hidden transition-all duration-500 ease-out" style={{ maxHeight: '0', opacity: '0' }}>
-                  <p className="text-sm mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{content.events.cards[1].date}</p>
-                  <p className="text-xs leading-relaxed" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{content.events.cards[1].description}</p>
+                  <p className="text-sm mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{t.home.events.cards[1].date}</p>
+                  <p className="text-xs leading-relaxed" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{t.home.events.cards[1].description}</p>
                 </div>
               </div>
             </div>
@@ -940,15 +941,15 @@ export default function Home() {
               onMouseLeave={collapseEventCard}
             >
               <div className="relative h-full w-full min-h-[500px] overflow-hidden">
-                <Image src="/assets/banner.JPG" alt="Build a Bouquet" fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                <Image src="/assets/banner.JPG" alt={t.home.events.cards[2].title} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
               </div>
               <div className="absolute bottom-0 left-0 right-0 group-hover:pb-8 transition-all duration-500" style={{ background: 'var(--color-brown-dark)', padding: '1.5rem' }}>
                 <h3 className="text-xl font-bold mb-1" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>
-                  {content.events.cards[2].title}
+                  {t.home.events.cards[2].title}
                 </h3>
                 <div className="event-details overflow-hidden transition-all duration-500 ease-out" style={{ maxHeight: '0', opacity: '0' }}>
-                  <p className="text-sm mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{content.events.cards[2].date}</p>
-                  <p className="text-xs leading-relaxed" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{content.events.cards[2].description}</p>
+                  <p className="text-sm mb-2" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{t.home.events.cards[2].date}</p>
+                  <p className="text-xs leading-relaxed" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-medium)' }}>{t.home.events.cards[2].description}</p>
                 </div>
               </div>
             </div>
@@ -956,8 +957,8 @@ export default function Home() {
 
           <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
             <div className={`animate-on-scroll slide-left ${visibleElements.has('event-types') ? 'visible' : ''}`} data-animate-id="event-types">
-              <p className="text-base md:text-lg mb-3" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>{content.events.eventTypesLabel}</p>
-              <p className="home-event-types-text text-2xl md:text-3xl font-bold" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-dark)' }}>{content.events.eventTypesText}</p>
+              <p className="text-base md:text-lg mb-3" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>{t.home.events.eventTypesLabel}</p>
+              <p className="home-event-types-text text-2xl md:text-3xl font-bold" style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-dark)' }}>{t.home.events.eventTypesText}</p>
             </div>
             <a
               href="/events/upcoming"
@@ -965,7 +966,7 @@ export default function Home() {
               data-animate-id="event-view-more"
               style={{ color: 'var(--color-brown-dark)', fontFamily: 'var(--font-kollektif)' }}
             >
-              <span>{content.events.viewMore}</span>
+              <span>{t.home.events.viewMore}</span>
               <svg className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
@@ -1104,7 +1105,7 @@ export default function Home() {
             style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)', opacity: 0.92 }}
             data-animate-id="get-involved-description"
           >
-            {content.getInvolved.description}
+            {t.home.getInvolved.description}
           </p>
           <div className="home-get-involved-cta max-w-3xl text-right order-1 lg:order-2 lg:ml-auto">
             <h2
@@ -1113,7 +1114,7 @@ export default function Home() {
               data-animate-id="get-involved-heading"
             >
               <span className="block">
-                {['Want', 'to', 'Get'].map((word, i) => (
+                {t.home.getInvolved.headingLine1.map((word, i) => (
                   <span key={i}>
                     <span
                       className={visibleElements.has('get-involved-heading') ? 'word-fade-in-up-blur' : ''}
@@ -1125,7 +1126,7 @@ export default function Home() {
                     >
                       {word}
                     </span>
-                    {i < 2 ? '\u00A0' : ''}
+                    {i < t.home.getInvolved.headingLine1.length - 1 ? '\u00A0' : ''}
                   </span>
                 ))}
               </span>
@@ -1138,7 +1139,7 @@ export default function Home() {
                     opacity: visibleElements.has('get-involved-heading') ? undefined : 0,
                   }}
                 >
-                  Involved?
+                  {t.home.getInvolved.headingLine2}
                 </span>
               </span>
             </h2>
@@ -1163,7 +1164,7 @@ export default function Home() {
                   e.currentTarget.style.color = 'var(--color-olive-light)'
                 }}
               >
-                {content.getInvolved.buttonLabel}
+                {t.home.getInvolved.buttonLabel}
               </a>
             </div>
           </div>

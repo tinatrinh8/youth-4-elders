@@ -773,6 +773,7 @@ export default function PastGalleryView({
             ))}
           </div>
         )}
+
       </header>
 
       {/* Video recap — original featured clip */}

@@ -147,6 +147,15 @@ export const events: CalendarEvent[] = [
     description:
       'To close out the fall 2026 session, we spent a morning at Glebe House from 10–12 PM playing board games with seniors—easy conversation, a few friendly matches, and a warm way to wrap the season together.',
   },
+  // Bake Sale — RGN Atrium (recap only)
+  {
+    id: 'bake-sale-2026',
+    title: 'Bake Sale',
+    date: new Date(2026, 10, 30), // November 30, 2026
+    type: 'club',
+    description:
+      'We hosted a bake sale in the RGN Atrium from 12–3 PM—students stopped by for treats, and every sale helped raise funds to support seniors through Y4E.',
+  },
   // School events
   {
     id: 'fall-term-starts',
