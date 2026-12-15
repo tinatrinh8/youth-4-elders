@@ -11,7 +11,7 @@
     "execMember": {
       "title": "Team roles",
       "description": "Help run the club: events, outreach, marketing, and more.",
-      "applicationsOpen": true,
+      "applicationsOpen": false,
       "openStatus": "Deadline: **September 25**.",
       "deadlineNote": "Team role applications close **September 25**.",
       "pausedLabel": "Closed",
