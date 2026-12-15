@@ -10,8 +10,12 @@ import {
   getLocationFromDescription,
   mergeConsecutiveEvents
 } from '../shared'
-
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+import { useSiteLocale } from '@/lib/siteLocale'
+import { upcomingEventsCopy } from '@/lib/upcomingEventsCopy'
+import {
+  localizePastEventTitle,
+  localizePastEventDescription,
+} from '@/lib/pastEventsCopy'
 
 const EVENT_TYPE_STICKERS = {
   club: '/assets/events/club.png',
@@ -132,6 +136,8 @@ function UpcomingToolsAndTitle({
   setFilterType: (v: 'all' | 'holiday' | 'school' | 'club') => void
   reveal: boolean
 }) {
+  const { locale } = useSiteLocale()
+  const ue = upcomingEventsCopy[locale]
   const [stage, setStage] = useState(0)
   // 0 = hidden, 1 = search/filters, 2 = title, 3 = logo
 
@@ -153,18 +159,21 @@ function UpcomingToolsAndTitle({
   const titleReady = stage >= 2
   const logoReady = stage >= 3
 
+  const filterLabel = (t: typeof filterType) =>
+    t === 'all' ? ue.filterAll : t === 'club' ? ue.filterClub : t === 'school' ? ue.filterSchool : ue.filterHoliday
+
   return (
     <div className="mb-10 md:mb-16 lg:mb-32">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 md:gap-3 mb-20 md:mb-24 lg:mb-48">
         <div
           className={`relative w-full sm:flex-1 sm:max-w-xl md:max-w-xl lg:max-w-3xl transition-all duration-700 ease-out ${searchReady ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}`}
         >
-          <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search upcoming events..." className="w-full h-10 md:h-11 lg:h-12 pl-9 md:pl-10 lg:pl-11 pr-9 md:pr-10 lg:pr-11 rounded-lg md:rounded-xl border-2 focus:outline-none text-sm md:text-[0.95rem] lg:text-base" style={{ fontFamily: 'var(--font-kollektif)', background: 'var(--color-cream)', borderColor: searchQuery ? 'var(--color-brown-dark)' : 'rgba(234, 225, 203, 0.55)', color: 'var(--color-brown-dark)' }} />
+          <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={ue.searchPlaceholder} className="w-full h-10 md:h-11 lg:h-12 pl-9 md:pl-10 lg:pl-11 pr-9 md:pr-10 lg:pr-11 rounded-lg md:rounded-xl border-2 focus:outline-none text-sm md:text-[0.95rem] lg:text-base" style={{ fontFamily: 'var(--font-kollektif)', background: 'var(--color-cream)', borderColor: searchQuery ? 'var(--color-brown-dark)' : 'rgba(234, 225, 203, 0.55)', color: 'var(--color-brown-dark)' }} />
           <svg className="absolute left-3 md:left-3.5 lg:left-4 top-1/2 -translate-y-1/2 w-4 h-4 md:w-[1.1rem] md:h-[1.1rem] lg:w-5 lg:h-5" style={{ color: 'var(--color-olive)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           {searchQuery && (
-            <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2 md:right-2.5 lg:right-3 top-1/2 -translate-y-1/2 w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 rounded-lg transition-all" style={{ background: 'rgba(98, 32, 47, 0.1)', color: 'var(--color-brown-dark)' }} aria-label="Clear search">
+            <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2 md:right-2.5 lg:right-3 top-1/2 -translate-y-1/2 w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 rounded-lg transition-all" style={{ background: 'rgba(98, 32, 47, 0.1)', color: 'var(--color-brown-dark)' }} aria-label={ue.clearSearch}>
               <svg className="w-4 h-4 md:w-[1.1rem] md:h-[1.1rem] lg:w-5 lg:h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -177,7 +186,7 @@ function UpcomingToolsAndTitle({
         >
           {(['all', 'club', 'school', 'holiday'] as const).map(t => (
             <button key={t} type="button" onClick={() => setFilterType(t)} className="h-8 md:h-9 lg:h-10 px-2.5 md:px-3 lg:px-4 rounded-lg font-semibold text-xs md:text-[0.8rem] lg:text-sm transition-all" style={{ fontFamily: 'var(--font-kollektif)', background: filterType === t ? 'var(--color-brown-dark)' : 'var(--color-cream)', color: filterType === t ? 'var(--color-cream)' : 'var(--color-brown-dark)', border: `2px solid ${filterType === t ? 'var(--color-brown-dark)' : 'rgba(234, 225, 203, 0.55)'}` }}>
-              {t === 'all' ? 'All types' : t.charAt(0).toUpperCase() + t.slice(1)}
+              {filterLabel(t)}
             </button>
           ))}
         </div>
@@ -188,7 +197,7 @@ function UpcomingToolsAndTitle({
           className="text-[2.35rem] sm:text-5xl md:text-5xl lg:text-7xl xl:text-8xl font-bold uppercase tracking-tight text-center leading-[1.05]"
           style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-pink-medium)' }}
         >
-          {['Upcoming', 'events'].map((word, i) => (
+          {ue.sectionTitleWords.map((word, i) => (
             <span key={word}>
               <span
                 className={`inline-block transition-all duration-700 ease-out ${titleReady ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-6 blur-sm'}`}
@@ -231,6 +240,8 @@ function MobileMonthCarousel({
   renderCard: (event: DisplayEvent) => ReactNode
   showTopBadge: boolean
 }) {
+  const { locale } = useSiteLocale()
+  const ue = upcomingEventsCopy[locale]
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
 
@@ -284,19 +295,19 @@ function MobileMonthCarousel({
             onClick={() => scrollByCard(-1)}
             className="flex h-6 w-6 items-center justify-center opacity-55"
             style={{ color: 'var(--color-cream)' }}
-            aria-label="Previous event"
+            aria-label={ue.prevEvent}
           >
             <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Swipe events">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label={ue.swipeEvents}>
             {monthEvents.map((event, index) => (
               <button
                 key={event.id}
                 type="button"
                 role="tab"
-                aria-label={`Event ${index + 1} of ${monthEvents.length}`}
+                aria-label={`${index + 1} ${ue.of} ${monthEvents.length}`}
                 aria-current={index === activeIndex ? 'true' : undefined}
                 onClick={() => scrollToIndex(index)}
                 className="h-1.5 rounded-full transition-all duration-200"
@@ -312,7 +323,7 @@ function MobileMonthCarousel({
             onClick={() => scrollByCard(1)}
             className="flex h-6 w-6 items-center justify-center opacity-55"
             style={{ color: 'var(--color-cream)' }}
-            aria-label="Next event"
+            aria-label={ue.nextEvent}
           >
             <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d="M9 5l7 7-7 7" />
@@ -355,7 +366,7 @@ function MobileMonthCarousel({
                   <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 10l7-7m0 0l7 7m-7-7v18" />
                   </svg>
-                  Top pick
+                  {ue.topPick}
                 </div>
               )}
               {renderCard(event)}
@@ -368,6 +379,9 @@ function MobileMonthCarousel({
 }
 
 export default function UpcomingEventsPage() {
+  const { locale } = useSiteLocale()
+  const ue = upcomingEventsCopy[locale]
+  const MONTH_NAMES = ue.months
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState<'all' | 'holiday' | 'school' | 'club'>('all')
   const [today, setToday] = useState(() => normalizeDay(new Date()))
@@ -466,9 +480,17 @@ export default function UpcomingEventsPage() {
     if (q) {
       list = list.filter(e => {
         const title = e.title.toLowerCase()
+        const titleFr = localizePastEventTitle(e.title, 'fr').toLowerCase()
         const desc = (e.description ?? '').toLowerCase()
+        const descFr = (localizePastEventDescription(e.id, e.description, 'fr') ?? '').toLowerCase()
         const loc = (getLocationFromDescription(e.description) ?? '').toLowerCase()
-        return title.includes(q) || desc.includes(q) || (loc && loc.includes(q))
+        return (
+          title.includes(q) ||
+          titleFr.includes(q) ||
+          desc.includes(q) ||
+          descFr.includes(q) ||
+          (loc && loc.includes(q))
+        )
       })
     }
     return [...list].sort((a, b) => a.date.getTime() - b.date.getTime())
@@ -507,7 +529,7 @@ export default function UpcomingEventsPage() {
     }
 
     return months
-  }, [displayEvents])
+  }, [displayEvents, MONTH_NAMES])
 
   const tocByYear = useMemo(() => {
     const years: { year: number; months: typeof groupedByMonth }[] = []
@@ -625,17 +647,19 @@ export default function UpcomingEventsPage() {
     const start = normalizeDay(event.date)
     const end = normalizeDay(event.endDate ?? event.date)
     const isActiveToday = today.getTime() >= start.getTime() && today.getTime() <= end.getTime()
-    const shortDate = event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    const shortDate = event.date.toLocaleDateString(ue.dateLocale, { month: 'short', day: 'numeric' })
     const endShort = event.endDate
-      ? event.endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      ? event.endDate.toLocaleDateString(ue.dateLocale, { month: 'short', day: 'numeric' })
       : null
+    const displayTitle = localizePastEventTitle(event.title, locale)
+    const displayDescription = localizePastEventDescription(event.id, event.description, locale)
 
     const typeAccent =
       event.type === 'club'
-        ? { bg: 'var(--color-pink-dark)', text: 'var(--color-cream)', label: 'Club', cardBg: 'var(--color-pink-medium)' }
+        ? { bg: 'var(--color-pink-dark)', text: 'var(--color-cream)', label: ue.club, cardBg: 'var(--color-pink-medium)' }
         : event.type === 'school'
-          ? { bg: 'var(--color-olive-light)', text: 'var(--color-olive-deep)', label: 'School', cardBg: 'var(--color-cream)' }
-          : { bg: 'rgba(98, 32, 47, 0.12)', text: 'var(--color-brown-dark)', label: 'Holiday', cardBg: 'var(--color-cream)' }
+          ? { bg: 'var(--color-olive-light)', text: 'var(--color-olive-deep)', label: ue.school, cardBg: 'var(--color-cream)' }
+          : { bg: 'rgba(98, 32, 47, 0.12)', text: 'var(--color-brown-dark)', label: ue.holiday, cardBg: 'var(--color-cream)' }
 
     return (
       <article
@@ -691,7 +715,7 @@ export default function UpcomingEventsPage() {
                     borderRadius: '9999px',
                   }}
                 >
-                  Multi-day
+                  {ue.multiDay}
                 </span>
               )}
               {isActiveToday && (
@@ -704,7 +728,7 @@ export default function UpcomingEventsPage() {
                     borderRadius: '9999px',
                   }}
                 >
-                  Today
+                  {ue.today}
                 </span>
               )}
             </div>
@@ -713,7 +737,7 @@ export default function UpcomingEventsPage() {
               className="text-xl sm:text-2xl md:text-2xl lg:text-[2.1rem] font-bold leading-tight mb-2"
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
             >
-              {event.title}
+              {displayTitle}
             </h3>
 
             <p
@@ -724,12 +748,12 @@ export default function UpcomingEventsPage() {
               {endShort ? ` – ${endShort}` : ''}
             </p>
 
-            {event.description && (
+            {displayDescription && (
               <p
                 className="text-[0.95rem] sm:text-base md:text-[0.95rem] lg:text-lg leading-relaxed"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-medium)', lineHeight: 1.75 }}
               >
-                {event.description}
+                {displayDescription}
               </p>
             )}
           </div>
@@ -739,16 +763,18 @@ export default function UpcomingEventsPage() {
   }
 
   const renderMobileCard = (event: DisplayEvent) => {
-    const shortDate = event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    const shortDate = event.date.toLocaleDateString(ue.dateLocale, { month: 'short', day: 'numeric' })
     const endShort = event.endDate
-      ? event.endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      ? event.endDate.toLocaleDateString(ue.dateLocale, { month: 'short', day: 'numeric' })
       : null
+    const displayTitle = localizePastEventTitle(event.title, locale)
+    const displayDescription = localizePastEventDescription(event.id, event.description, locale)
     const typeAccent =
       event.type === 'club'
-        ? { bg: 'var(--color-pink-dark)', text: 'var(--color-cream)', label: 'Club', cardBg: 'var(--color-pink-medium)' }
+        ? { bg: 'var(--color-pink-dark)', text: 'var(--color-cream)', label: ue.club, cardBg: 'var(--color-pink-medium)' }
         : event.type === 'school'
-          ? { bg: 'var(--color-olive-light)', text: 'var(--color-olive-deep)', label: 'School', cardBg: 'var(--color-cream)' }
-          : { bg: 'rgba(98, 32, 47, 0.12)', text: 'var(--color-brown-dark)', label: 'Holiday', cardBg: 'var(--color-cream)' }
+          ? { bg: 'var(--color-olive-light)', text: 'var(--color-olive-deep)', label: ue.school, cardBg: 'var(--color-cream)' }
+          : { bg: 'rgba(98, 32, 47, 0.12)', text: 'var(--color-brown-dark)', label: ue.holiday, cardBg: 'var(--color-cream)' }
 
   return (
       <article
@@ -789,7 +815,7 @@ export default function UpcomingEventsPage() {
             className="mb-1.5 text-lg font-bold leading-snug"
             style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
           >
-            {event.title}
+            {displayTitle}
           </h3>
           <p
             className="mb-2.5 text-[11px] font-bold tabular-nums leading-none"
@@ -798,12 +824,12 @@ export default function UpcomingEventsPage() {
             {shortDate}
             {endShort ? ` – ${endShort}` : ''}
           </p>
-          {event.description && (
+          {displayDescription && (
             <p
               className="text-sm leading-relaxed"
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-medium)', lineHeight: 1.65 }}
             >
-              {event.description}
+              {displayDescription}
             </p>
           )}
         </div>
@@ -857,13 +883,13 @@ export default function UpcomingEventsPage() {
                   className="text-[9px] sm:text-[10px] md:text-[11px] lg:text-xs font-bold uppercase tracking-[0.2em] sm:tracking-[0.28em] mb-1"
                   style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive-light)' }}
                 >
-                  Scrapbook planner
+                  {ue.scrapbookEyebrow}
                 </p>
                 <p
                   className="text-xs sm:text-sm md:text-[0.95rem] lg:text-base font-bold uppercase tracking-[0.14em] sm:tracking-[0.22em]"
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-pink-light)' }}
                 >
-                  {today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                  {today.toLocaleDateString(ue.dateLocale, { month: 'long', year: 'numeric' })}
                 </p>
               </div>
               <div className="hidden md:flex items-center gap-2 md:gap-2 lg:gap-2.5" aria-hidden>
@@ -895,9 +921,9 @@ export default function UpcomingEventsPage() {
                     color: 'var(--color-brown-dark)',
                   }}
                 >
-                  <span className="text-[10px] md:text-[9px] lg:text-[10px] font-bold uppercase tracking-widest block">Today</span>
+                  <span className="text-[10px] md:text-[9px] lg:text-[10px] font-bold uppercase tracking-widest block">{ue.today}</span>
                   <span className="text-sm md:text-[0.8rem] lg:text-sm font-bold">
-                    {today.toLocaleDateString('en-US', { weekday: 'short' })} · {today.getDate()}
+                    {today.toLocaleDateString(ue.dateLocale, { weekday: 'short' })} · {today.getDate()}
                   </span>
                 </div>
 
@@ -905,13 +931,13 @@ export default function UpcomingEventsPage() {
                   className={`text-[1.75rem] leading-[1.12] sm:text-3xl md:text-3xl lg:text-5xl font-bold uppercase tracking-tight mb-3 md:mb-3 lg:mb-4 transition-all duration-700 ease-out ${heroTextVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)', transitionDelay: heroTextVisible ? '180ms' : '0ms' }}
                 >
-                  Look ahead with us
+                  {ue.heroTitle}
             </h1>
             <p
                   className={`upcoming-scrapbook-desc text-[0.95rem] sm:text-base md:text-base lg:text-lg max-w-md mb-6 md:mb-5 lg:mb-8 transition-all duration-700 ease-out ${heroTextVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
                   style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)', lineHeight: '1.6', transitionDelay: heroTextVisible ? '340ms' : '0ms' }}
                 >
-                  Workshops, community meetups, and volunteer opportunities—pin what&apos;s next in your planner.
+                  {ue.heroBody}
                 </p>
                 <p
                   className={`upcoming-scrapbook-cue inline-block w-fit max-w-full text-xs md:text-sm lg:text-base italic px-2 py-0.5 md:px-2 md:py-0.5 lg:px-2.5 lg:py-1 transition-all duration-700 ease-out ${heroTextVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
@@ -924,7 +950,7 @@ export default function UpcomingEventsPage() {
                     transitionDelay: heroTextVisible ? '500ms' : '0ms',
                   }}
                 >
-                  Scroll down to see upcoming events
+                  {ue.heroCue}
                 </p>
           </div>
 
@@ -933,7 +959,7 @@ export default function UpcomingEventsPage() {
                 style={{ transitionDelay: heroTextVisible ? '280ms' : '0ms' }}
               >
                 <div className="grid grid-cols-7 gap-1 sm:gap-1.5 md:gap-1.5 lg:gap-2 mb-2 upcoming-cal-weekdays">
-                  {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((label, i) => (
+                  {ue.weekdaysShort.map((label, i) => (
                     <div
                       key={`${label}-${i}`}
                       className="text-center text-[9px] sm:text-[10px] md:text-[10px] lg:text-xs font-bold uppercase tracking-wider py-1"
@@ -994,7 +1020,7 @@ export default function UpcomingEventsPage() {
                   className="mt-3 sm:mt-4 md:mt-3 lg:mt-4 text-[10px] sm:text-[11px] md:text-[10px] lg:text-xs font-semibold uppercase tracking-widest"
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}
                 >
-                  ● Pink dots = club events this month
+                  {ue.calendarDots}
                 </p>
               </div>
             </div>
@@ -1021,13 +1047,13 @@ export default function UpcomingEventsPage() {
               className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.18em]"
               style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive-light)' }}
             >
-              Sessions & programs
+              {ue.sessionsEyebrow}
             </p>
             <h2
               className="text-lg font-bold leading-tight"
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-olive-light)' }}
             >
-              What Y4E Offers
+              {ue.whatY4eOffers}
             </h2>
           </div>
           <span
@@ -1058,25 +1084,25 @@ export default function UpcomingEventsPage() {
                 className="mb-0.5 lg:mb-2 text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em]"
                 style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive-light)' }}
               >
-                Sessions & programs
+                {ue.sessionsEyebrow}
               </p>
               <h2
                 className="mb-1 lg:mb-2.5 text-xl md:text-2xl lg:text-4xl font-bold leading-tight"
                 style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-olive-light)' }}
               >
-                What Y4E Offers
+                {ue.whatY4eOffers}
               </h2>
               <p
                 className="md:block lg:hidden text-[0.8rem] leading-snug max-w-lg"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive-light)', opacity: 0.9 }}
               >
-                Tech help, companionship, workshops, and community events—adapted for each partner.
+                {ue.programsTeaserShort}
               </p>
               <p
                 className="hidden lg:block text-base leading-relaxed"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive-light)', lineHeight: 1.65, opacity: 0.9 }}
               >
-                Tech help, companionship, educational and wellness workshops, community events, fundraisers, and youth-led active living—adapted for each partner.
+                {ue.programsTeaserLong}
               </p>
         </div>
 
@@ -1090,7 +1116,7 @@ export default function UpcomingEventsPage() {
                 color: 'var(--color-brown-dark)',
               }}
             >
-              Club Info
+              {ue.clubInfo}
               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
               </svg>
@@ -1141,7 +1167,7 @@ export default function UpcomingEventsPage() {
                       onClick={() => setTocOpen(open => !open)}
                       aria-expanded={tocOpen}
                       aria-controls="month-toc-panel-mobile"
-                      aria-label={tocOpen ? 'Close contents' : 'Open month contents'}
+                      aria-label={tocOpen ? ue.closeContents : ue.openMonthContents}
                       className="flex items-center gap-1.5 rounded-full border-2 px-3 py-2 shadow-lg"
                       style={{
                         fontFamily: 'var(--font-kollektif)',
@@ -1153,7 +1179,7 @@ export default function UpcomingEventsPage() {
                       <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h10M4 18h14" />
                       </svg>
-                      <span className="text-[10px] font-bold uppercase tracking-[0.12em]">Scroll to</span>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.12em]">{ue.scrollTo}</span>
             </button>
         </div>
                 </div>
@@ -1161,7 +1187,7 @@ export default function UpcomingEventsPage() {
                 <div
                   id="month-toc-panel-mobile"
                   role="dialog"
-                  aria-label="Scroll to month"
+                  aria-label={ue.scrollToMonth}
                   aria-hidden={!tocOpen}
                   className="fixed inset-x-0 bottom-0 z-[60] w-full max-w-[100vw] transition-transform duration-300 ease-out"
                   style={{
@@ -1184,14 +1210,14 @@ export default function UpcomingEventsPage() {
                         className="min-w-0 text-sm font-bold uppercase tracking-[0.16em]"
                         style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive-deep)' }}
                       >
-                        Jump to month
+                        {ue.jumpToMonth}
                       </p>
                       <button
                         type="button"
                         onClick={() => setTocOpen(false)}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                         style={{ background: 'rgba(111, 101, 9, 0.12)', color: 'var(--color-olive-deep)' }}
-                        aria-label="Close"
+                        aria-label={ue.close}
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -1203,7 +1229,7 @@ export default function UpcomingEventsPage() {
                       className="mb-3 grid w-full gap-2"
                       style={{ gridTemplateColumns: `repeat(${Math.min(tocByYear.length || 1, 3)}, minmax(0, 1fr))` }}
                       role="tablist"
-                      aria-label="Year"
+                      aria-label={ue.year}
                     >
                       {tocByYear.map(({ year }) => {
                         const isActive = activeTocYear?.year === year
@@ -1269,7 +1295,7 @@ export default function UpcomingEventsPage() {
                   onClick={() => setTocOpen(open => !open)}
                   aria-expanded={tocOpen}
                   aria-controls="month-toc-panel"
-                  aria-label={tocOpen ? 'Close contents' : 'Open contents'}
+                  aria-label={tocOpen ? ue.closeContents : ue.openContents}
                   className={`relative z-10 flex items-center gap-1.5 self-center rounded-l-[1.75rem] border-2 border-r-0 px-2.5 py-6 ${tocOpen ? '' : 'animate-month-tab-peek'}`}
                   style={{
                     fontFamily: 'var(--font-kollektif)',
@@ -1291,13 +1317,13 @@ export default function UpcomingEventsPage() {
                     className="text-[10px] font-bold uppercase tracking-[0.2em]"
                     style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                   >
-                    Scroll to
+                    {ue.scrollTo}
                   </span>
                 </button>
 
                 <nav
                   id="month-toc-panel"
-                  aria-label="Scroll to month"
+                  aria-label={ue.scrollToMonth}
                   className="overflow-hidden transition-all duration-300 ease-out"
                   style={{
                     width: tocOpen ? '13.5rem' : '0',
@@ -1312,7 +1338,7 @@ export default function UpcomingEventsPage() {
                     }}
                   >
                     {/* Folder year tabs — flush seam with folder body */}
-                    <div className="relative z-[3] flex items-stretch -mb-[2px]" role="tablist" aria-label="Year">
+                    <div className="relative z-[3] flex items-stretch -mb-[2px]" role="tablist" aria-label={ue.year}>
                       {tocByYear.map(({ year }, index) => {
                         const isActive = activeTocYear?.year === year
                         return (
@@ -1403,7 +1429,8 @@ export default function UpcomingEventsPage() {
                           className="text-xs sm:text-sm md:text-sm lg:text-base font-semibold tabular-nums pb-2 md:pb-3 lg:pb-4"
                           style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive-light)' }}
                         >
-                          {yearEventCount} event{yearEventCount === 1 ? '' : 's'}
+                          {yearEventCount}{' '}
+                          {yearEventCount === 1 ? ue.eventSingular : ue.eventPlural}
                         </span>
               </div>
 
@@ -1429,7 +1456,8 @@ export default function UpcomingEventsPage() {
                                   className="text-xs sm:text-sm md:text-sm lg:text-base font-semibold tabular-nums shrink-0 pb-1"
                         style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive-light)' }}
                       >
-                        {eventCount} event{eventCount === 1 ? '' : 's'}
+                        {eventCount}{' '}
+                        {eventCount === 1 ? ue.eventSingular : ue.eventPlural}
                       </span>
                     </div>
 
@@ -1455,10 +1483,10 @@ export default function UpcomingEventsPage() {
                                           }}
                                         >
                                           <div className="text-xs md:text-sm font-semibold leading-none mb-1 tracking-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                                            {group.date.toLocaleDateString('en-US', { weekday: 'short' })}
+                                            {group.date.toLocaleDateString(ue.dateLocale, { weekday: 'short' })}
                                 </div>
                                           <div className="text-2xl md:text-3xl lg:text-4xl font-bold uppercase tracking-tight leading-none" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}>
-                                  {group.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                  {group.date.toLocaleDateString(ue.dateLocale, { month: 'short', day: 'numeric' })}
                                 </div>
                                 </div>
                               </div>
@@ -1472,7 +1500,7 @@ export default function UpcomingEventsPage() {
                                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 10l7-7m0 0l7 7m-7-7v18" />
                                       </svg>
-                                      Top pick
+                                      {ue.topPick}
                                     </div>
                                   )}
                                   {renderCard(event)}
@@ -1497,14 +1525,14 @@ export default function UpcomingEventsPage() {
                   className="text-xs md:text-base lg:text-lg leading-snug md:leading-normal max-w-[18rem] md:max-w-none md:whitespace-nowrap"
                   style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive-light)' }}
                 >
-                  Want to look back? Flip through what we&apos;ve already done.
+                  {ue.lookingBack}
                 </p>
                 <Link
                   href="/events/past"
                   className="past-events-link group inline-flex items-center gap-1 md:gap-1.5 text-[11px] md:text-sm lg:text-base font-semibold"
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)' }}
                 >
-                  <span className="past-events-link-text">Check Past Events</span>
+                  <span className="past-events-link-text">{ue.checkPast}</span>
                   <svg
                     className="past-events-link-arrow w-3 h-3 md:w-4 md:h-4"
                     fill="none"
@@ -1533,13 +1561,13 @@ export default function UpcomingEventsPage() {
                 className="text-2xl md:text-3xl font-normal mb-3"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-cream)' }}
               >
-                No upcoming events found
+                {ue.noUpcomingFound}
               </h3>
               <p
                 className="text-base mb-10 leading-relaxed"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive-light)' }}
               >
-                Try another filter or check past events.
+                {ue.noUpcomingHint}
               </p>
               <Link
                 href="/events/past"
@@ -1550,7 +1578,7 @@ export default function UpcomingEventsPage() {
                   color: 'var(--color-cream)',
                 }}
               >
-                Past Events
+                {ue.pastEvents}
               </Link>
             </div>
           )}

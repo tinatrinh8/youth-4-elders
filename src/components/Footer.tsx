@@ -98,26 +98,30 @@ export default function Footer() {
 
   if (isPastGallery) return null
 
-  // Only grow once the footer is entering view — max scale off-screen was
-  // widening body.scrollWidth and enabling iPad landscape side-swipe.
+  // Grow as the footer enters view. Keep scale inside the footer box so zoomed
+  // text covers the footer instead of getting clipped by overflow-x-clip ancestors.
   const scale = scrollProgress <= 0 ? 1 : 1 + 1.4 * (1 - scrollProgress)
   const transition = 'transform 0.28s ease-out'
 
   return (
-    <footer ref={footerRef} className={`mt-auto relative overflow-x-clip ${isPartner ? 'z-40 overflow-hidden' : ''}`} style={{ background: footerBackground }}>
+    <footer
+      ref={footerRef}
+      className={`footer-root mt-auto relative ${isPartner ? 'z-40 overflow-hidden' : 'overflow-visible'}`}
+      style={{ background: footerBackground }}
+    >
       {isPartner && (
         <div className="relative z-10 w-full h-1" style={{ background: 'var(--color-brown-dark)' }} aria-hidden />
       )}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-10 pb-8 md:py-7 lg:py-20 overflow-x-clip">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-10 pb-8 md:py-7 lg:py-20 overflow-visible">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-5 lg:gap-16 mb-8 md:mb-5 lg:mb-12 overflow-x-clip">
-          {/* Left Side - Call to Action */}
-          <div className="overflow-x-clip min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-5 lg:gap-16 mb-8 md:mb-5 lg:mb-12 overflow-visible">
+          {/* Left Side - Call to Action: paints over links while scaled */}
+          <div className="footer-cta relative z-20 min-w-0 overflow-visible">
             <h2
-              className={`font-bold mb-4 md:mb-3 lg:mb-6 origin-left ${
+              className={`footer-cta-heading font-bold mb-4 md:mb-3 lg:mb-6 ${
                 locale === 'fr'
                   ? 'text-lg sm:text-xl md:text-2xl lg:text-4xl xl:text-5xl whitespace-normal'
-                  : 'text-xl sm:text-2xl md:text-3xl lg:text-5xl xl:text-6xl whitespace-nowrap md:whitespace-normal'
+                  : 'text-xl sm:text-2xl md:text-3xl lg:text-5xl xl:text-6xl whitespace-normal'
               }`}
               style={{
                 fontFamily: 'var(--font-vintage-stylist)',
@@ -125,6 +129,7 @@ export default function Footer() {
                 transform: `scale(${scale})`,
                 transformOrigin: 'left top',
                 transition,
+                willChange: 'transform',
               }}
             >
               {t.footer.cta}
@@ -132,7 +137,7 @@ export default function Footer() {
           </div>
 
           {/* Right Side - Quick Links: two columns on all screens, tighter on mobile */}
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 md:gap-8 lg:gap-12">
+          <div className="relative z-10 grid grid-cols-2 gap-4 sm:gap-6 md:gap-8 lg:gap-12">
             {/* Get Around Section - centered on mobile */}
             <div className="text-center md:text-left">
               <h3
@@ -371,7 +376,7 @@ export default function Footer() {
             e.currentTarget.style.background = 'var(--color-brown-dark)'
             e.currentTarget.style.borderColor = 'var(--color-cream)'
           }}
-          aria-label="Scroll to top"
+          aria-label={t.footer.scrollToTop}
         >
           <svg
             className={

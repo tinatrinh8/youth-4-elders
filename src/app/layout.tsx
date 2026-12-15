@@ -7,6 +7,7 @@ import NavigationBar from '@/components/NavigationBar'
 import Footer from '@/components/Footer'
 import GlobalLoading from '@/components/GlobalLoading'
 import PageBackgroundSync from '@/components/PageBackgroundSync'
+import DomSafetyPatch from '@/components/DomSafetyPatch'
 
 // Font 1: Vintage Stylist - Elegant display/serif font
 const vintageStylist = localFont({
@@ -150,6 +151,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         <div id="site-root" className="relative flex min-h-dvh flex-1 flex-col">
+          <DomSafetyPatch />
           <PageBackgroundSync />
           {!lockPage && <GlobalLoading />}
           {!lockPage && <NavigationBar />}

@@ -9,12 +9,20 @@ import {
   type DisplayEvent,
   formatRange,
   getTimeFromDescription,
+  localizeLocation,
   mergeConsecutiveEvents,
   normalizeDay,
 } from '../shared'
 import { getClubGalleryBlurb, getClubGalleryItems, getClubGalleryVideos, getWorkshopFridayExamples, collapseWorkshopSeries, isWorkshopEventId, resolveWorkshopPageId, isClubRecapOnly, isGalleryComingSoon } from './pastGalleries'
 import { galleryHref, getGalleryParent, setGalleryParent } from './galleryNav'
 import { syncPageBackground } from '@/lib/pageBackground'
+import { useSiteLocale } from '@/lib/siteLocale'
+import {
+  pastEventsCopy,
+  localizePastEventTitle,
+  localizeGalleryBlurb,
+  localizeWorkshopFridayExample,
+} from '@/lib/pastEventsCopy'
 
 function tidyLocation(raw: string): string {
   return raw
@@ -71,7 +79,7 @@ async function saveGalleryImage(src: string, filename: string) {
     link.download = filename
     document.body.appendChild(link)
     link.click()
-    document.body.removeChild(link)
+    link.remove()
     URL.revokeObjectURL(url)
   } catch {
     window.open(src, '_blank', 'noopener,noreferrer')
@@ -94,6 +102,8 @@ function GalleryVideoPlayer({
   title: string
   compact?: boolean
 }) {
+  const { locale } = useSiteLocale()
+  const pe = pastEventsCopy[locale]
   const videoRef = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
   const [current, setCurrent] = useState(0)
@@ -165,7 +175,7 @@ function GalleryVideoPlayer({
         preload="metadata"
         muted={muted}
         className={`block w-full h-auto cursor-pointer ${compact ? 'max-h-[min(58vh,28rem)]' : 'max-h-[min(70vh,28rem)] md:max-h-[min(68vh,30rem)] lg:max-h-[min(85vh,52rem)]'}`}
-        aria-label={`${title} video recap`}
+        aria-label={`${title} — ${pe.videoRecap}`}
         onClick={togglePlay}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -197,7 +207,7 @@ function GalleryVideoPlayer({
             color: 'var(--color-cream)',
             boxShadow: '0 8px 24px rgba(0, 0, 0, 0.28)',
           }}
-          aria-label="Play video"
+          aria-label={pe.playVideo}
         >
           <svg width={compact ? 16 : 22} height={compact ? 16 : 22} viewBox="0 0 24 24" fill="currentColor" aria-hidden className="ml-0.5">
             <path d="M8 5.14v13.72L19 12 8 5.14z" />
@@ -218,7 +228,7 @@ function GalleryVideoPlayer({
             revealChrome()
           }}
           role="slider"
-          aria-label="Seek"
+          aria-label={pe.seek}
           aria-valuemin={0}
           aria-valuemax={Math.round(duration)}
           aria-valuenow={Math.round(current)}
@@ -248,7 +258,7 @@ function GalleryVideoPlayer({
                 color: 'var(--color-cream)',
                 background: 'transparent',
               }}
-              aria-label={playing ? 'Pause' : 'Play'}
+              aria-label={playing ? pe.pause : pe.play}
             >
               {playing ? (
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -282,7 +292,7 @@ function GalleryVideoPlayer({
               color: 'var(--color-cream)',
               background: 'transparent',
             }}
-            aria-label={muted ? 'Unmute' : 'Mute'}
+            aria-label={muted ? pe.unmute : pe.mute}
           >
             {muted ? (
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -365,6 +375,8 @@ export default function PastGalleryView({
   contentReady: contentReadyProp,
   onNavigateRequest,
 }: PastGalleryViewProps) {
+  const { locale } = useSiteLocale()
+  const pe = pastEventsCopy[locale]
   const params = useParams()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -412,7 +424,12 @@ export default function PastGalleryView({
 
   const media = useMemo(() => (event ? getClubGalleryItems(event.id) : []), [event])
   const videos = useMemo(() => (event ? getClubGalleryVideos(event.id) : []), [event])
-  const fridayExamples = useMemo(() => (event ? getWorkshopFridayExamples(event.id) : []), [event])
+  const fridayExamples = useMemo(() => {
+    if (!event) return []
+    return getWorkshopFridayExamples(event.id).map(ex =>
+      localizeWorkshopFridayExample(ex, locale)
+    )
+  }, [event, locale])
   const photoCount = useMemo(() => media.filter(m => m.kind === 'image').length, [media])
   const clipCount = useMemo(() => media.filter(m => m.kind === 'video').length, [media])
   const galleryComingSoon = useMemo(
@@ -483,28 +500,27 @@ export default function PastGalleryView({
   useEffect(() => {
     if (!isSheet) return
     // Freeze scroll on the past-events page underneath
-    const prevHtml = document.documentElement.style.overflow
-    const prevBody = document.body.style.overflow
     document.documentElement.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
     return () => {
-      document.documentElement.style.overflow = prevHtml
-      document.body.style.overflow = prevBody
+      // Always clear — restoring a captured "prev" can leave overflow:hidden stuck
+      document.documentElement.style.overflow = ''
+      document.body.style.overflow = ''
     }
   }, [isSheet])
 
   useEffect(() => {
+    // Sheet mode already uses past-gallery-sheet-open — page-open leaves the list
+    // stuck on burgundy + clipped overflow after close on mobile.
+    if (isSheet) return
     document.body.classList.add('past-gallery-page-open')
     const html = document.documentElement
-    const prevHtml = html.style.overflowX
-    const prevBody = document.body.style.overflowX
     html.style.overflowX = 'clip'
     document.body.style.overflowX = 'clip'
     return () => {
       document.body.classList.remove('past-gallery-page-open')
-      html.style.overflowX = prevHtml
-      document.body.style.overflowX = prevBody
-      // If we left the memory entirely, restore past-events olive (sheet close also syncs)
+      html.style.overflowX = ''
+      document.body.style.overflowX = ''
       const path = window.location.pathname
       if (path === '/events/past') {
         syncPageBackground('/events/past', true)
@@ -685,15 +701,20 @@ export default function PastGalleryView({
           className="text-center text-base md:text-lg"
           style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)' }}
         >
-          Loading memory…
+          {pe.loadingMemory}
         </p>
       </div>
     )
   }
 
-  const time = getTimeFromDescription(event.description)
-  const location = cleanLocation(event.description)
-  const blurb = getClubGalleryBlurb(event.id) ?? event.description
+  const time = getTimeFromDescription(event.description, locale)
+  const location = localizeLocation(cleanLocation(event.description), locale)
+  const blurb = localizeGalleryBlurb(
+    event.id,
+    getClubGalleryBlurb(event.id) ?? event.description,
+    locale
+  )
+  const displayTitle = localizePastEventTitle(event.title, locale)
 
   const navigateAfterExit = (href: string) => {
     if (exiting) return
@@ -740,7 +761,7 @@ export default function PastGalleryView({
           <svg className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
           </svg>
-          Take me back
+          {pe.takeMeBack}
         </button>
       </div>
 
@@ -750,19 +771,19 @@ export default function PastGalleryView({
           className={`text-[9px] sm:text-[10px] md:text-[10px] lg:text-xs font-bold uppercase tracking-[0.22em] sm:tracking-[0.28em] mb-2 sm:mb-3 md:mb-3 lg:mb-4 italic transition-all duration-700 ease-out ${contentEntered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
           style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive-light)', transitionDelay: contentEntered ? '80ms' : '0ms' }}
         >
-          Club recap
+          {pe.clubRecap}
         </p>
         <h1
           className={`text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold leading-[1.1] sm:leading-[1.05] mb-2 sm:mb-2.5 md:mb-3 lg:mb-4 transition-all duration-700 ease-out ${contentEntered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
           style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-pink-medium)', transitionDelay: contentEntered ? '160ms' : '0ms' }}
         >
-          {event.title}
+          {displayTitle}
         </h1>
         <p
           className={`text-xs sm:text-sm md:text-sm lg:text-base font-semibold mb-3 sm:mb-3.5 md:mb-4 lg:mb-5 transition-all duration-700 ease-out ${contentEntered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
           style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)', opacity: contentEntered ? 0.85 : 0, transitionDelay: contentEntered ? '240ms' : '0ms' }}
         >
-          {formatRange(event.date, event.endDate)}
+          {formatRange(event.date, event.endDate, locale)}
           {time ? ` · ${time}` : ''}
           {location ? ` · ${location}` : ''}
         </p>
@@ -802,7 +823,7 @@ export default function PastGalleryView({
                 className="text-[9px] sm:text-[10px] md:text-[10px] lg:text-xs font-bold uppercase tracking-[0.22em] sm:tracking-[0.28em] italic shrink-0"
                 style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive-light)' }}
               >
-                Video recap
+                {pe.videoRecap}
               </p>
               <span
                 className="h-px flex-1"
@@ -810,7 +831,7 @@ export default function PastGalleryView({
                 aria-hidden
               />
             </div>
-            <GalleryVideoPlayer src={videos[0]} title={event.title} />
+            <GalleryVideoPlayer src={videos[0]} title={displayTitle} />
             <p
               className="mt-2.5 sm:mt-3 md:mt-3 text-center text-[11px] sm:text-xs md:text-xs leading-relaxed italic"
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-cream)', opacity: 0.75 }}
@@ -874,13 +895,14 @@ export default function PastGalleryView({
                         style={{ background: 'var(--color-olive-light)' }}
                         aria-hidden
                       />
-                      Friday classroom
+                      {pe.fridayClassroom}
                     </span>
                     <p
                       className="text-[10px] sm:text-[11px] md:text-[11px] lg:text-xs italic"
                       style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive-light)' }}
                     >
-                      {fridayExamples.length} week{fridayExamples.length === 1 ? '' : 's'} on the syllabus
+                      {fridayExamples.length}{' '}
+                      {fridayExamples.length === 1 ? pe.fridayWeekSingular : pe.fridayWeekPlural}
                     </p>
                   </div>
 
@@ -893,9 +915,9 @@ export default function PastGalleryView({
                         className="block opacity-70 text-[0.55em] tracking-wide font-normal mb-0.5 md:mb-0.5 lg:mb-1"
                         style={{ fontFamily: 'var(--font-freshwost)', fontStyle: 'italic' }}
                       >
-                        What We
+                        {pe.fridayWhatWe}
                       </span>
-                      Taught
+                      {pe.fridayTaught}
                     </h2>
                   </div>
                 </div>
@@ -908,13 +930,13 @@ export default function PastGalleryView({
                     className="max-w-md text-xs sm:text-sm md:text-[0.8rem] lg:text-base leading-snug md:leading-relaxed"
                     style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-cream)', opacity: 0.9, lineHeight: 1.55 }}
                   >
-                    Peek at each Friday on the board—what we practiced, and the slides we projected.
+                    {pe.fridayIntro}
                   </p>
                   <p
                     className="shrink-0 text-[9px] sm:text-[10px] md:text-[10px] lg:text-[11px] font-bold uppercase tracking-[0.18em]"
                     style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive-light)' }}
                   >
-                    Scroll the lessons ↓
+                    {pe.fridayScrollCue}
                   </p>
                 </div>
               </div>
@@ -963,7 +985,7 @@ export default function PastGalleryView({
                               className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em]"
                               style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}
                             >
-                              On the syllabus
+                              {pe.fridayOnSyllabus}
                             </p>
                             <p
                               className="text-[10px] sm:text-xs italic mt-0.5"
@@ -989,7 +1011,7 @@ export default function PastGalleryView({
                           className="mb-2 md:mb-2 lg:mb-2.5 text-[10px] font-bold uppercase tracking-[0.2em]"
                           style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}
                         >
-                          On the board
+                          {pe.fridayOnBoard}
                         </p>
                         <ol className="space-y-1.5 md:space-y-1.5 lg:space-y-2">
                           {example.discuss.map((item, i) => (
@@ -1015,7 +1037,7 @@ export default function PastGalleryView({
                             className="mb-2 md:mb-2 lg:mb-2.5 text-[10px] font-bold uppercase tracking-[0.2em]"
                             style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}
                           >
-                            From the projector
+                            {pe.fromTheProjector}
                           </p>
                           <FridaySlideCarousel slides={example.slides} title={example.slideTitle} />
                         </div>
@@ -1046,19 +1068,19 @@ export default function PastGalleryView({
               className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] mb-3 italic"
               style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive)' }}
             >
-              Under construction
+              {pe.underConstruction}
             </p>
             <h2
               className="text-xl sm:text-2xl font-bold mb-3"
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-cream)' }}
             >
-              Still developing this memory
+              {pe.stillDeveloping}
             </h2>
             <p
               className="text-sm sm:text-base leading-relaxed"
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)', lineHeight: 1.65 }}
             >
-              Photos, clips, and Friday notes are getting their glow-up. Pop back later — we&apos;ll have something sweet to share.
+              {pe.stillDevelopingBody}
             </p>
           </div>
         </section>
@@ -1075,7 +1097,7 @@ export default function PastGalleryView({
             paddingRight: 'var(--gallery-gap)',
           }}
         >
-          Gallery · {photoCount} photos{clipCount > 0 ? ` · ${clipCount} clips` : ''}
+          {pe.galleryLabel} · {photoCount} {pe.photos}{clipCount > 0 ? ` · ${clipCount} ${pe.clips}` : ''}
         </p>
         <div
           ref={galleryRef}
@@ -1088,7 +1110,7 @@ export default function PastGalleryView({
         >
           {media.map((item, i) => {
             const isVideo = item.kind === 'video'
-            const label = isVideo ? 'Clip' : 'Photo'
+            const label = isVideo ? pe.clip : pe.photo
             return (
               <figure
                 key={`${item.src}-${i}`}
@@ -1104,7 +1126,7 @@ export default function PastGalleryView({
                   type="button"
                   onClick={() => setSelectedPhotoIndex(selectedPhotoIndex === i ? null : i)}
                   className="block w-full cursor-pointer transition-transform duration-300 hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-cream)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-brown-dark)]"
-                  aria-label={`${label} ${i + 1} of ${media.length}`}
+                  aria-label={`${label} ${i + 1} ${pe.of} ${media.length}`}
                   aria-expanded={selectedPhotoIndex === i}
                 >
                   {isVideo ? (
@@ -1116,13 +1138,13 @@ export default function PastGalleryView({
                       playsInline
                       preload="metadata"
                       className="block w-full h-auto pointer-events-none"
-                      aria-label={`${event.title} — clip`}
+                      aria-label={`${displayTitle} — ${pe.clip}`}
                     />
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={item.src}
-                      alt={`${event.title} — photo ${i + 1}`}
+                      alt={`${displayTitle} — ${pe.photo} ${i + 1}`}
                       className="block w-full h-auto"
                       loading={i < 4 ? 'eager' : 'lazy'}
                     />
@@ -1134,14 +1156,14 @@ export default function PastGalleryView({
                     className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 sm:gap-3 rounded-lg p-2 sm:p-4 animate-fadeIn overflow-hidden"
                     style={{ background: 'rgba(53, 18, 25, 0.9)' }}
                     role="dialog"
-                    aria-label={`Save ${label.toLowerCase()} ${i + 1}`}
+                    aria-label={`${isVideo ? pe.saveVideo : pe.saveImage} ${i + 1}`}
                   >
                     <button
                       type="button"
                       onClick={() => setSelectedPhotoIndex(null)}
                       className="absolute top-1 right-1 sm:top-2 sm:right-2 inline-flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full border-2 transition-all duration-200 bg-transparent text-[var(--color-cream)] hover:bg-[var(--color-cream)] hover:text-[var(--color-brown-dark)]"
                       style={{ borderColor: 'var(--color-cream)' }}
-                      aria-label="Close"
+                      aria-label={pe.close}
                     >
                       <svg className="h-3 w-3 sm:h-4 sm:w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -1151,19 +1173,19 @@ export default function PastGalleryView({
                       className="absolute top-1.5 left-1.5 sm:static text-[8px] sm:text-[10px] md:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.18em] text-left sm:text-center max-w-[calc(100%-2rem)] sm:max-w-none leading-tight"
                       style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)', opacity: 0.8 }}
                     >
-                      {label} {i + 1} of {media.length}
+                      {label} {i + 1} {pe.of} {media.length}
                     </p>
                     <button
                       type="button"
-                      onClick={() => saveGalleryImage(item.src, photoFilename(event.title, item.src, i))}
+                      onClick={() => saveGalleryImage(item.src, photoFilename(displayTitle, item.src, i))}
                       className="inline-flex items-center justify-center gap-1 sm:gap-2 rounded-full border-2 h-9 w-9 sm:h-auto sm:w-auto sm:px-4 sm:py-2 text-[10px] sm:text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 bg-[var(--color-cream)] text-[var(--color-brown-dark)] hover:bg-[var(--color-pink-medium)] shrink-0"
                       style={{ fontFamily: 'var(--font-kollektif)', borderColor: 'var(--color-cream)' }}
-                      aria-label={isVideo ? 'Save video' : 'Save image'}
+                      aria-label={isVideo ? pe.saveVideo : pe.saveImage}
                     >
                       <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
                       </svg>
-                      <span className="hidden sm:inline whitespace-nowrap">{isVideo ? 'Save video' : 'Save image'}</span>
+                      <span className="hidden sm:inline whitespace-nowrap">{isVideo ? pe.saveVideo : pe.saveImage}</span>
                     </button>
                   </div>
                 )}
@@ -1194,13 +1216,13 @@ export default function PastGalleryView({
                   className="text-xl sm:text-3xl md:text-[1.65rem] lg:text-5xl font-bold leading-tight mb-2 sm:mb-3 md:mb-2 lg:mb-4"
                   style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-cream)' }}
                 >
-                  Keep looking back
+                  {pe.keepLookingBack}
                 </h2>
                 <p
                   className="text-xs sm:text-sm md:text-[0.7rem] lg:text-base italic"
                   style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive-light)', opacity: 0.95 }}
                 >
-                  More club memories from around this time
+                  {pe.moreMemories}
                 </p>
               </div>
 
@@ -1231,15 +1253,15 @@ export default function PastGalleryView({
                         className="text-sm sm:text-base md:text-[0.8rem] lg:text-base font-bold leading-snug mb-1.5 md:mb-1.5 lg:mb-1.5 transition-colors duration-200 group-hover:text-[var(--color-brown-dark)]"
                         style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
                       >
-                        {s.title}
+                        {localizePastEventTitle(s.title, locale)}
                       </p>
                       <p
                         className="text-xs sm:text-sm md:text-[0.65rem] lg:text-sm font-semibold tabular-nums"
                         style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)', opacity: 0.7 }}
                       >
                         {s.endDate
-                          ? `${s.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${s.endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
-                          : s.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                          ? `${s.date.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })} – ${s.endDate.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric', year: 'numeric' })}`
+                          : s.date.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric', year: 'numeric' })}
                       </p>
                     </Link>
                   ))}
@@ -1262,7 +1284,7 @@ export default function PastGalleryView({
                 onMouseEnter={e => { e.currentTarget.style.color = '#351219' }}
                 onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-cream)' }}
               >
-                View all past events →
+                {pe.viewAllPast}
               </Link>
               <Image
                 src="/images/Y4E_LOGO_TEXT_CREAM.png"

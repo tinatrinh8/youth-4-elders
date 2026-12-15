@@ -1,16 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
-
 export default function LoadingSpinner({ message = 'Loading...' }: { message?: string }) {
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  const content = (
+  // Fixed-position overlay — no portal. Switching from inline → createPortal
+  // mid-lifecycle triggers NotFoundError removeChild under React 19 / Next 15.
+  return (
     <div
       className="loading-spinner-overlay"
       role="status"
@@ -52,11 +45,4 @@ export default function LoadingSpinner({ message = 'Loading...' }: { message?: s
       </div>
     </div>
   )
-
-  if (!mounted) {
-    // SSR / first paint: still render fixed overlay so layout stays centered
-    return content
-  }
-
-  return createPortal(content, document.body)
 }

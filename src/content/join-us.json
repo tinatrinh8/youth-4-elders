@@ -6,12 +6,12 @@
   "cards": {
     "generalMember": {
       "title": "General member",
-      "description": "Open to everyone. Join our community and take part in events, workshops, and activities whenever you like. No commitment required—just show up when you can."
+      "description": "Open to everyone. Join our community and take part in events, workshops, and activities whenever you like. No commitment required, just show up when you can."
     },
     "execMember": {
       "title": "Team roles",
-      "description": "Help run the club—events, outreach, marketing, and more. Stay tuned for the next recruitment cycle.",
-      "applicationsOpen": false,
+      "description": "Help run the club: events, outreach, marketing, and more.",
+      "applicationsOpen": true,
       "openStatus": "Deadline: **September 25**.",
       "deadlineNote": "Team role applications close **September 25**.",
       "pausedLabel": "Closed",
@@ -68,6 +68,9 @@
     "optionOutline": "Outline relevant experience",
     "optionResume": "Upload resume",
     "resumeFileNote": "We only accept PDF and DOC/DOCX files.",
+    "chooseFile": "Choose file",
+    "noFileChosen": "No file chosen",
+    "fileSelected": "Selected:",
     "experiencePlaceholder": "e.g., volunteering, care work, teaching, events...",
     "linkedinLabel": "LinkedIn profile (optional)",
     "linkedinPlaceholder": "https://linkedin.com/in/yourprofile",

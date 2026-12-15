@@ -2,55 +2,60 @@
 
 import { useEffect, useState } from 'react'
 import LoadingSpinner from './LoadingSpinner'
+import { chromeCopy, useSiteLocale } from '@/lib/siteLocale'
 
 type NetworkEffectiveType = 'slow-2g' | '2g' | '3g' | '4g'
 type NetworkInformationLike = { effectiveType?: NetworkEffectiveType }
 type NavigatorWithConnection = Navigator & { connection?: NetworkInformationLike }
 
 export default function GlobalLoading() {
+  const { locale } = useSiteLocale()
+  const loadingCopy = chromeCopy[locale].loading
   const [isLoading, setIsLoading] = useState(true)
   const [showDelayedMessage, setShowDelayedMessage] = useState(false)
 
   useEffect(() => {
-    // Hide loading after page is fully loaded
-    const handleLoad = () => {
-      // Small delay to ensure smooth transition
-      setTimeout(() => {
-        setIsLoading(false)
-      }, 300)
+    let hideTimer = 0
+    let pollTimer = 0
+
+    const hide = () => {
+      window.clearTimeout(hideTimer)
+      window.clearTimeout(pollTimer)
+      hideTimer = window.setTimeout(() => setIsLoading(false), 280)
     }
 
-    // If page is already loaded
     if (document.readyState === 'complete') {
-      handleLoad()
+      hide()
     } else {
-      window.addEventListener('load', handleLoad)
+      window.addEventListener('load', hide)
+      // Poll in case `load` already fired between check and listener attach
+      pollTimer = window.setTimeout(function check() {
+        if (document.readyState === 'complete') hide()
+        else pollTimer = window.setTimeout(check, 50)
+      }, 0)
     }
 
-    // Show delayed message if loading takes more than 3 seconds
-    const delayedTimer = setTimeout(() => {
-      if (isLoading) {
-        setShowDelayedMessage(true)
-      }
-    }, 3000)
+    // Hard failsafe — never leave the overlay stuck after HMR / missed load
+    const failsafe = window.setTimeout(() => setIsLoading(false), 2500)
+    const slowMessageTimer = window.setTimeout(() => setShowDelayedMessage(true), 3000)
 
     return () => {
-      window.removeEventListener('load', handleLoad)
-      clearTimeout(delayedTimer)
+      window.removeEventListener('load', hide)
+      window.clearTimeout(hideTimer)
+      window.clearTimeout(pollTimer)
+      window.clearTimeout(failsafe)
+      window.clearTimeout(slowMessageTimer)
     }
-  }, [isLoading])
+  }, [])
 
-  // Also check for slow network connections
   useEffect(() => {
     if ('connection' in navigator) {
       const connection = (navigator as NavigatorWithConnection).connection
       if (connection) {
         const effectiveType = connection.effectiveType
-        // If slow connection, show loading longer
         if (effectiveType === 'slow-2g' || effectiveType === '2g') {
-          setTimeout(() => {
-            setShowDelayedMessage(true)
-          }, 2000)
+          const t = window.setTimeout(() => setShowDelayedMessage(true), 2000)
+          return () => window.clearTimeout(t)
         }
       }
     }
@@ -59,9 +64,8 @@ export default function GlobalLoading() {
   if (!isLoading) return null
 
   return (
-    <LoadingSpinner 
-      message={showDelayedMessage ? 'Taking a bit longer than usual...' : 'Loading...'} 
+    <LoadingSpinner
+      message={showDelayedMessage ? loadingCopy.delayed : loadingCopy.message}
     />
   )
 }
-

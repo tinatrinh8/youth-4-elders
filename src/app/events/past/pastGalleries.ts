@@ -292,26 +292,30 @@ export function getClubRecapCover(eventId: string): string | undefined {
   return getClubCardCover(eventId)
 }
 
-/** Short past-tense blurbs for club memory cards (not the upcoming promo copy). */
+/** Past-tense blurbs for club memory cards (not the upcoming promo copy). */
 const CLUB_MEMORY_BLURBS: Record<string, string> = {
   'spco-grant-signing-2025':
-    'Contract signing with the Social Planning Council of Ottawa — a grant partnership for Y4E.',
-  'sips-samples': 'A miscellaneous afternoon at Abbotsford — local treats and good company.',
-  spikeball: 'Our first Spikeball Social tournament — packed house, winners crowned, Domino’s Pizza on the table.',
-  'build-a-bouquet-2026': 'Our Valentine’s Day Build-a-Bouquet — flowers made together for Abbotsford.',
-  'bingo-night-2026': 'Trivia, three bingo rounds, and $30 FNS gift cards at the RGN Student Lounge.',
+    'We signed our contract with the Social Planning Council of Ottawa and received a grant to support Youth 4 Elders. This partnership helps us grow the club and deepen our connections with seniors.',
+  'sips-samples':
+    'An intimate afternoon at Abbotsford sampling treats from local vendors, chatting, and connecting across generations. $10 entry, max 15 people: small group, good company.',
+  spikeball:
+    'Our very first Spikeball Social filled the room: an open tournament, winners crowned, and Domino’s Pizza on the table. Great energy, great people. Thanks to everyone who came out.',
+  'build-a-bouquet-2026':
+    'This Valentine’s Day, Build-a-Bouquet brought students and volunteers together at the CRX to assemble little bouquets. Many headed to Abbotsford to brighten someone’s day: flowers, smiles, and a little extra love.',
+  'bingo-night-2026':
+    'A warm night at the RGN Student Lounge: pizza, trivia, then three bingo rounds with $30 FNS gift cards. About 40 people, good food, and great company into the evening.',
   'card-making-2026':
-    'Drop-in card making in the UCU lobby — notes for seniors and a little fundraising.',
+    'Drop-in card making in the UCU lobby to write notes for seniors, craft cards, and chat a bit. Every student stop also helped raise funds for Y4E.',
   'board-game-seniors-2026':
-    'Board games at Glebe House to close out the fall 2026 session.',
+    'To close out the fall 2026 session, a morning of board games at Glebe House with seniors. Easy conversations, friendly games, and a lovely way to end the season together.',
   'bake-sale-2026':
-    'Bake sale in the RGN Atrium — treats and fundraising for Y4E.',
+    'Bake sale in the RGN Atrium. Students stopped by between classes for treats, and every sale helped support seniors through Youth 4 Elders.',
   'technology-workshop-session-1':
-    'Fall tech literacy Fridays at Abbotsford — phones, apps, and lots of hands-on examples.',
+    'Our first fall series at Glebe Centre Abbotsford: Fridays helping seniors feel more at home with phones, apps, and everyday tech. Lots of hands-on examples, everyone at their own pace.',
   'technology-workshop-session-2':
-    'Our next tech literacy stretch — photos and Friday notes are still on the way. Check back soon.',
+    'Our next tech literacy series supporting seniors with phones and apps. Photos and Friday notes are still on the way. Check back soon.',
   'technology-workshop-session-3':
-    'Fall tech Fridays at Glebe House — photos and Friday notes are still on the way. Check back soon.',
+    'Fall tech Fridays at Glebe House continuing digital literacy with seniors. Photos and Friday notes are still on the way. Check back soon.',
 }
 
 export function getClubMemoryBlurb(eventId: string): string | undefined {

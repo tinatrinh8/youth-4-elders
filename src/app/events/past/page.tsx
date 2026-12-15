@@ -13,8 +13,15 @@ import {
 import { getClubMemoryBlurb, getClubCardCover, getClubSocialLinks, collapseWorkshopSeries, isClubRecapOnly } from './pastGalleries'
 import { clearGalleryParents } from './galleryNav'
 import { useMemorySheet } from './MemorySheet'
-
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+import { useSiteLocale } from '@/lib/siteLocale'
+import {
+  pastEventsCopy,
+  localizePastEventTitle,
+  localizePastEventDescription,
+  localizeMemoryBlurb,
+  localizeHighlightLabel,
+  localizeSocialLabel,
+} from '@/lib/pastEventsCopy'
 
 const clubStartDate = normalizeDay(new Date(2025, 7, 1))
 
@@ -132,6 +139,8 @@ function MobileMonthCarousel({
   renderCard: (event: DisplayEvent) => ReactNode
   showTopBadge: boolean
 }) {
+  const { locale } = useSiteLocale()
+  const pe = pastEventsCopy[locale]
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
 
@@ -185,19 +194,19 @@ function MobileMonthCarousel({
             onClick={() => scrollByCard(-1)}
             className="flex h-6 w-6 items-center justify-center opacity-45"
             style={{ color: 'var(--color-brown-dark)' }}
-            aria-label="Previous event"
+            aria-label={pe.prevEvent}
           >
             <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Swipe events">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label={pe.swipeEvents}>
             {monthEvents.map((event, index) => (
               <button
                 key={event.id}
                 type="button"
                 role="tab"
-                aria-label={`Event ${index + 1} of ${monthEvents.length}`}
+                aria-label={`${index + 1} ${pe.of} ${monthEvents.length}`}
                 aria-current={index === activeIndex ? 'true' : undefined}
                 onClick={() => scrollToIndex(index)}
                 className="h-1.5 rounded-full transition-all duration-200"
@@ -213,7 +222,7 @@ function MobileMonthCarousel({
             onClick={() => scrollByCard(1)}
             className="flex h-6 w-6 items-center justify-center opacity-45"
             style={{ color: 'var(--color-brown-dark)' }}
-            aria-label="Next event"
+            aria-label={pe.nextEvent}
           >
             <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.25} d="M9 5l7 7-7 7" />
@@ -266,7 +275,10 @@ function MobileMonthCarousel({
 }
 
 export default function PastEventsPage() {
-  const { openMemory } = useMemorySheet()
+  const { locale } = useSiteLocale()
+  const pe = pastEventsCopy[locale]
+  const MONTH_NAMES = pe.months
+  const { openMemory, isOpen: memorySheetOpen } = useMemorySheet()
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState<'all' | 'holiday' | 'school' | 'club'>('all')
   const [today, setToday] = useState(() => normalizeDay(new Date()))
@@ -278,11 +290,30 @@ export default function PastEventsPage() {
   const [tocOpen, setTocOpen] = useState(false)
   const [tocYear, setTocYear] = useState<number | null>(null)
   const [activeMonthKey, setActiveMonthKey] = useState<number | null>(null)
+  const [carouselEpoch, setCarouselEpoch] = useState(0)
 
   const openMemorySheet = (eventId: string) => {
+    setTocOpen(false)
     clearGalleryParents()
     openMemory(eventId)
   }
+
+  // After closing a memory sheet, reset mobile layout leftovers (burgundy bg, overflow, TOC)
+  const memoryWasOpen = useRef(false)
+  useEffect(() => {
+    if (memorySheetOpen) {
+      memoryWasOpen.current = true
+      setTocOpen(false)
+      return
+    }
+    if (!memoryWasOpen.current) return
+    memoryWasOpen.current = false
+    document.documentElement.style.overflow = ''
+    document.body.style.overflow = ''
+    document.documentElement.style.overflowX = ''
+    document.body.style.overflowX = ''
+    setCarouselEpoch(n => n + 1)
+  }, [memorySheetOpen])
 
   useEffect(() => {
     const update = () => setToday(normalizeDay(new Date()))
@@ -394,9 +425,17 @@ export default function PastEventsPage() {
     if (q) {
       list = list.filter(e => {
         const title = e.title.toLowerCase()
+        const titleFr = localizePastEventTitle(e.title, 'fr').toLowerCase()
         const desc = (e.description ?? '').toLowerCase()
+        const descFr = (localizePastEventDescription(e.id, e.description, 'fr') ?? '').toLowerCase()
         const loc = (getLocationFromDescription(e.description) ?? '').toLowerCase()
-        return title.includes(q) || desc.includes(q) || (loc && loc.includes(q))
+        return (
+          title.includes(q) ||
+          titleFr.includes(q) ||
+          desc.includes(q) ||
+          descFr.includes(q) ||
+          (loc && loc.includes(q))
+        )
       })
     }
     // Ascending for grouping; months + days are reversed for look-back below
@@ -441,7 +480,7 @@ export default function PastEventsPage() {
       ...month,
       dateGroups: [...month.dateGroups].reverse(),
     }))
-  }, [displayEvents])
+  }, [displayEvents, MONTH_NAMES])
 
   const tocByYear = useMemo(() => {
     const years: { year: number; months: typeof groupedByMonth }[] = []
@@ -599,12 +638,14 @@ export default function PastEventsPage() {
     const isRecap = isClubRecapOnly(event.id)
     const cover = getClubCardCover(event.id)
     const socialLinks = getClubSocialLinks(event.id)
-    const blurb = isRecap
-      ? event.description
-      : (getClubMemoryBlurb(event.id) ?? event.description)
-    const shortDate = event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    const blurb = localizeMemoryBlurb(
+      event.id,
+      isRecap ? event.description : (getClubMemoryBlurb(event.id) ?? event.description),
+      locale
+    ) ?? localizePastEventDescription(event.id, event.description, locale)
+    const shortDate = event.date.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })
     const endShort = event.endDate
-      ? event.endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      ? event.endDate.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })
       : null
 
     const body = (
@@ -635,7 +676,7 @@ export default function PastEventsPage() {
                 borderRadius: '9999px',
               }}
             >
-              Club memory
+              {pe.clubMemory}
             </span>
             {event.endDate && (
               <span
@@ -647,7 +688,7 @@ export default function PastEventsPage() {
                   borderRadius: '9999px',
                 }}
               >
-                Multi-day
+                {pe.multiDay}
               </span>
             )}
           </div>
@@ -656,7 +697,7 @@ export default function PastEventsPage() {
             className="text-xl sm:text-2xl md:text-3xl lg:text-[2.05rem] font-bold leading-tight mb-2"
             style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
           >
-            {event.title}
+            {localizePastEventTitle(event.title, locale)}
           </h3>
 
           <p
@@ -669,7 +710,7 @@ export default function PastEventsPage() {
 
           {blurb && (
             <p
-              className={`text-sm md:text-base leading-relaxed ${isRecap && socialLinks.length === 0 ? '' : 'mb-4 line-clamp-2'}`}
+              className={`text-sm md:text-base leading-relaxed ${isRecap && socialLinks.length === 0 ? '' : 'mb-4'}`}
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-medium)', lineHeight: 1.65 }}
             >
               {blurb}
@@ -689,7 +730,7 @@ export default function PastEventsPage() {
                   color: 'var(--color-cream)',
                 }}
               >
-                Open memory
+                {pe.openMemory}
                 <svg className="open-memory-btn-arrow w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                 </svg>
@@ -709,7 +750,7 @@ export default function PastEventsPage() {
                   color: 'var(--color-brown-dark)',
                 }}
               >
-                {social.label}
+                {localizeSocialLabel(social.label, locale)}
                 <svg className="past-social-btn-icon w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
@@ -738,15 +779,15 @@ export default function PastEventsPage() {
   }
 
   const renderPaperCard = (event: DisplayEvent) => {
-    const shortDate = event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    const shortDate = event.date.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })
     const endShort = event.endDate
-      ? event.endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      ? event.endDate.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })
       : null
 
     const typeAccent =
       event.type === 'school'
-        ? { bg: 'var(--color-olive)', text: 'var(--color-cream)', label: 'School' }
-        : { bg: 'rgba(98, 32, 47, 0.12)', text: 'var(--color-brown-dark)', label: 'Holiday' }
+        ? { bg: 'var(--color-olive)', text: 'var(--color-cream)', label: pe.school }
+        : { bg: 'rgba(98, 32, 47, 0.12)', text: 'var(--color-brown-dark)', label: pe.holiday }
 
     return (
       <article
@@ -800,7 +841,7 @@ export default function PastEventsPage() {
                     borderRadius: '9999px',
                   }}
                 >
-                  Multi-day
+                  {pe.multiDay}
                 </span>
               )}
             </div>
@@ -809,7 +850,7 @@ export default function PastEventsPage() {
               className="text-xl sm:text-2xl md:text-3xl lg:text-[2.1rem] font-bold leading-tight mb-2"
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
             >
-              {event.title}
+              {localizePastEventTitle(event.title, locale)}
             </h3>
 
             <p
@@ -825,7 +866,7 @@ export default function PastEventsPage() {
                 className="text-[0.95rem] sm:text-base md:text-lg leading-relaxed"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-medium)', lineHeight: 1.75 }}
               >
-                {event.description}
+                {localizePastEventDescription(event.id, event.description, locale)}
               </p>
             )}
           </div>
@@ -841,12 +882,14 @@ export default function PastEventsPage() {
     const isRecap = isClubRecapOnly(event.id)
     const cover = getClubCardCover(event.id)
     const socialLinks = getClubSocialLinks(event.id)
-    const blurb = isRecap
-      ? event.description
-      : (getClubMemoryBlurb(event.id) ?? event.description)
-    const shortDate = event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    const blurb = localizeMemoryBlurb(
+      event.id,
+      isRecap ? event.description : (getClubMemoryBlurb(event.id) ?? event.description),
+      locale
+    ) ?? localizePastEventDescription(event.id, event.description, locale)
+    const shortDate = event.date.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })
     const endShort = event.endDate
-      ? event.endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      ? event.endDate.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })
       : null
 
     const body = (
@@ -875,14 +918,14 @@ export default function PastEventsPage() {
                 color: 'var(--color-brown-dark)',
               }}
             >
-              Club memory
+              {pe.clubMemory}
             </span>
           </div>
           <h3
             className="mb-1.5 text-lg font-bold leading-snug"
             style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
           >
-            {event.title}
+            {localizePastEventTitle(event.title, locale)}
           </h3>
           <p
             className="mb-2 text-[11px] font-bold tabular-nums leading-none"
@@ -893,7 +936,7 @@ export default function PastEventsPage() {
           </p>
           {blurb && (
             <p
-              className={`text-[11px] leading-relaxed ${isRecap && socialLinks.length === 0 ? '' : 'mb-3 line-clamp-2'}`}
+              className={`text-[11px] leading-relaxed ${isRecap && socialLinks.length === 0 ? '' : 'mb-3'}`}
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-medium)', lineHeight: 1.55 }}
             >
               {blurb}
@@ -912,7 +955,7 @@ export default function PastEventsPage() {
                   color: 'var(--color-cream)',
                 }}
               >
-                Open memory
+                {pe.openMemory}
                 <svg className="open-memory-btn-arrow h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                 </svg>
@@ -932,7 +975,7 @@ export default function PastEventsPage() {
                   color: 'var(--color-brown-dark)',
                 }}
               >
-                {social.label}
+                {localizeSocialLabel(social.label, locale)}
                 <svg className="past-social-btn-icon h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
@@ -958,14 +1001,14 @@ export default function PastEventsPage() {
   }
 
   const renderMobilePaperCard = (event: DisplayEvent) => {
-    const shortDate = event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    const shortDate = event.date.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })
     const endShort = event.endDate
-      ? event.endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      ? event.endDate.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })
       : null
     const typeAccent =
       event.type === 'school'
-        ? { bg: 'var(--color-olive)', text: 'var(--color-cream)', label: 'School' }
-        : { bg: 'rgba(98, 32, 47, 0.12)', text: 'var(--color-brown-dark)', label: 'Holiday' }
+        ? { bg: 'var(--color-olive)', text: 'var(--color-cream)', label: pe.school }
+        : { bg: 'rgba(98, 32, 47, 0.12)', text: 'var(--color-brown-dark)', label: pe.holiday }
 
     return (
       <article
@@ -1006,7 +1049,7 @@ export default function PastEventsPage() {
             className="mb-1.5 text-lg font-bold leading-snug"
             style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
           >
-            {event.title}
+            {localizePastEventTitle(event.title, locale)}
           </h3>
           <p
             className="mb-2.5 text-[11px] font-bold tabular-nums leading-none"
@@ -1020,7 +1063,7 @@ export default function PastEventsPage() {
               className="text-sm leading-relaxed"
               style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-medium)', lineHeight: 1.65 }}
             >
-              {event.description}
+              {localizePastEventDescription(event.id, event.description, locale)}
             </p>
           )}
         </div>
@@ -1032,10 +1075,14 @@ export default function PastEventsPage() {
     event.type === 'club' ? renderMobileClubCard(event) : renderMobilePaperCard(event)
 
   const highlightShortDate = highlight
-    ? highlight.event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    ? highlight.event.date.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric', year: 'numeric' })
     : ''
   const highlightBlurb = highlight
-    ? (getClubMemoryBlurb(highlight.event.id) ?? highlight.event.description)
+    ? localizeMemoryBlurb(
+        highlight.event.id,
+        getClubMemoryBlurb(highlight.event.id) ?? highlight.event.description,
+        locale
+      )
     : undefined
 
   return (
@@ -1071,13 +1118,13 @@ export default function PastEventsPage() {
                   className="text-[9px] sm:text-[10px] md:text-[10px] lg:text-xs font-bold uppercase tracking-[0.22em] sm:tracking-[0.3em] mb-0.5"
                   style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-brown-dark)' }}
                 >
-                  Memory scrapbook
+                  {pe.scrapbookEyebrow}
                 </p>
                 <p
                   className="text-xs sm:text-sm md:text-sm lg:text-base font-bold uppercase tracking-[0.12em] sm:tracking-[0.18em]"
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)' }}
                 >
-                  {today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                  {today.toLocaleDateString(pe.dateLocale, { month: 'long', year: 'numeric' })}
                 </p>
               </div>
             </div>
@@ -1101,9 +1148,9 @@ export default function PastEventsPage() {
                     color: 'var(--color-brown-dark)',
                   }}
                 >
-                  <span className="text-[8px] md:text-[9px] lg:text-[10px] font-bold uppercase tracking-widest block">Since Aug 2025</span>
+                  <span className="text-[8px] md:text-[9px] lg:text-[10px] font-bold uppercase tracking-widest block">{pe.sinceAug}</span>
                   <span className="text-[0.7rem] md:text-[0.8rem] lg:text-sm font-bold">
-                    {today.toLocaleDateString('en-US', { weekday: 'short' })} · {today.getDate()}
+                    {today.toLocaleDateString(pe.dateLocale, { weekday: 'short' })} · {today.getDate()}
                   </span>
                 </div>
 
@@ -1111,13 +1158,13 @@ export default function PastEventsPage() {
                   className={`text-[1.45rem] leading-[1.12] sm:text-3xl md:text-3xl lg:text-5xl font-bold uppercase tracking-tight mb-2.5 md:mb-3 lg:mb-4 transition-all duration-700 ease-out ${heroTextVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)', transitionDelay: heroTextVisible ? '180ms' : '0ms' }}
                 >
-                  Look back with us
+                  {pe.heroTitle}
               </h1>
                 <p
                   className={`past-scrapbook-desc text-[0.95rem] sm:text-base md:text-base lg:text-lg max-w-md mb-6 md:mb-5 lg:mb-8 transition-all duration-700 ease-out ${heroTextVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
                   style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)', lineHeight: '1.6', transitionDelay: heroTextVisible ? '340ms' : '0ms' }}
                 >
-                  Flip through our memory scrapbook — workshops, meetups, and moments we&apos;ve already shared.
+                  {pe.heroBody}
                 </p>
                 <p
                   className={`past-scrapbook-cue inline-block w-fit max-w-full text-xs md:text-sm lg:text-base italic px-2 py-0.5 md:px-2 md:py-0.5 lg:px-2.5 lg:py-1 transition-all duration-700 ease-out ${heroTextVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
@@ -1130,7 +1177,7 @@ export default function PastEventsPage() {
                     transitionDelay: heroTextVisible ? '500ms' : '0ms',
                   }}
                 >
-                  Scroll down to look back
+                  {pe.heroCue}
               </p>
             </div>
 
@@ -1142,7 +1189,7 @@ export default function PastEventsPage() {
                 }}
               >
                 <div className="past-cal-weekdays grid grid-cols-7 gap-1 sm:gap-1.5 md:gap-1.5 lg:gap-2 mb-2">
-                  {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((label, i) => (
+                  {pe.weekdaysShort.map((label, i) => (
                     <div
                       key={`${label}-${i}`}
                       className="text-center text-[9px] sm:text-[10px] md:text-[10px] lg:text-xs font-bold uppercase tracking-wider py-1"
@@ -1194,7 +1241,7 @@ export default function PastEventsPage() {
                   className="mt-3 sm:mt-4 text-[10px] sm:text-[11px] md:text-[11px] lg:text-xs font-semibold uppercase tracking-widest"
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}
                 >
-                  ● Dots = club events already held this month
+                  {pe.calendarDots}
                 </p>
               </div>
             </div>
@@ -1204,7 +1251,7 @@ export default function PastEventsPage() {
 
       {/* Featured memory — award banner (not a CTA) */}
       {highlight && (
-        <section className="mx-3 sm:mx-4 md:mx-10 lg:mx-24 mb-10 md:mb-12 lg:mb-16" aria-label="Featured club memory">
+        <section className="mx-3 sm:mx-4 md:mx-10 lg:mx-24 mb-10 md:mb-12 lg:mb-16" aria-label={pe.featuredAria}>
           {/* Mobile: slim banner */}
           <div
             className={`md:hidden relative flex items-center gap-3 overflow-hidden rounded-2xl border-2 px-4 py-3 transition-all duration-700 ease-out ${
@@ -1221,13 +1268,13 @@ export default function PastEventsPage() {
                 className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.18em] italic"
                 style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive)' }}
               >
-                {highlight.label}
+                {localizeHighlightLabel(highlight.label, locale)}
               </p>
               <h2
                 className="text-lg font-bold leading-tight"
                 style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-olive)' }}
               >
-                {highlight.event.title}
+                {localizePastEventTitle(highlight.event.title, locale)}
               </h2>
               <p
                 className="mt-0.5 text-[11px] font-semibold tabular-nums"
@@ -1277,7 +1324,7 @@ export default function PastEventsPage() {
                     className="text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] italic"
                     style={{ fontFamily: 'var(--font-freshwost)', color: 'var(--color-olive)' }}
                   >
-                    {highlight.label}
+                    {localizeHighlightLabel(highlight.label, locale)}
                   </p>
                   <span
                     className="h-px w-8 lg:w-12"
@@ -1289,7 +1336,7 @@ export default function PastEventsPage() {
                   className="mb-1 lg:mb-2.5 text-xl md:text-2xl lg:text-4xl font-bold leading-tight"
                   style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-olive)' }}
                 >
-                  {highlight.event.title}
+                  {localizePastEventTitle(highlight.event.title, locale)}
                 </h2>
                 <p
                   className="md:block lg:hidden text-[0.8rem] leading-snug max-w-lg"
@@ -1341,7 +1388,7 @@ export default function PastEventsPage() {
                     className="text-[8px] font-bold uppercase leading-tight tracking-[0.14em]"
                     style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)', opacity: 0.72 }}
                   >
-                    of ’26
+                    {pe.ofYear}
                   </span>
                 </div>
               </div>
@@ -1361,7 +1408,7 @@ export default function PastEventsPage() {
               <input
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search past events..."
+                placeholder={pe.searchPlaceholder}
                 className="w-full h-10 md:h-11 lg:h-12 pl-9 md:pl-10 lg:pl-11 pr-9 md:pr-10 lg:pr-11 rounded-lg md:rounded-xl border-2 focus:outline-none text-sm md:text-[0.95rem] lg:text-base"
                 style={{
                   fontFamily: 'var(--font-kollektif)',
@@ -1379,7 +1426,7 @@ export default function PastEventsPage() {
                   onClick={() => setSearchQuery('')}
                   className="absolute right-2 md:right-2.5 lg:right-3 top-1/2 -translate-y-1/2 w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 rounded-lg transition-all"
                   style={{ background: 'rgba(98, 32, 47, 0.1)', color: 'var(--color-brown-dark)' }}
-                  aria-label="Clear search"
+                  aria-label={pe.clearSearch}
                 >
                   <svg className="w-4 h-4 md:w-[1.1rem] md:h-[1.1rem] lg:w-5 lg:h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -1406,7 +1453,13 @@ export default function PastEventsPage() {
                     border: `2px solid ${filterType === t ? 'var(--color-brown-dark)' : 'rgba(98, 32, 47, 0.2)'}`,
                   }}
                 >
-                  {t === 'all' ? 'All types' : t.charAt(0).toUpperCase() + t.slice(1)}
+                  {t === 'all'
+                    ? pe.filterAll
+                    : t === 'club'
+                      ? pe.filterClub
+                      : t === 'school'
+                        ? pe.filterSchool
+                        : pe.filterHoliday}
               </button>
             ))}
           </div>
@@ -1417,7 +1470,7 @@ export default function PastEventsPage() {
               className="text-[2.35rem] sm:text-5xl md:text-5xl lg:text-7xl xl:text-8xl font-bold uppercase tracking-tight text-center leading-[1.05]"
               style={{ fontFamily: 'var(--font-vintage-stylist)', color: 'var(--color-brown-dark)' }}
             >
-              {['Past', 'events'].map((word, i) => (
+              {pe.sectionTitleWords.map((word, i) => (
                 <span key={word}>
                   <span
                     className={`inline-block transition-all duration-700 ease-out ${
@@ -1485,7 +1538,7 @@ export default function PastEventsPage() {
                       onClick={() => setTocOpen(open => !open)}
                       aria-expanded={tocOpen}
                       aria-controls="month-toc-panel-mobile"
-                      aria-label={tocOpen ? 'Close contents' : 'Open month contents'}
+                      aria-label={tocOpen ? pe.closeContents : pe.openContents}
                       className="flex items-center gap-1.5 rounded-full border-2 px-3 py-2 shadow-lg"
                       style={{
                         fontFamily: 'var(--font-kollektif)',
@@ -1497,7 +1550,7 @@ export default function PastEventsPage() {
                       <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h10M4 18h14" />
                       </svg>
-                      <span className="text-[10px] font-bold uppercase tracking-[0.12em]">Scroll to</span>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.12em]">{pe.scrollTo}</span>
                     </button>
                     </div>
                     </div>
@@ -1505,7 +1558,7 @@ export default function PastEventsPage() {
                 <div
                   id="month-toc-panel-mobile"
                   role="dialog"
-                  aria-label="Scroll to month"
+                  aria-label={pe.scrollToMonth}
                   aria-hidden={!tocOpen}
                   className="fixed inset-x-0 bottom-0 z-[60] w-full max-w-[100vw] transition-transform duration-300 ease-out"
                   style={{
@@ -1528,14 +1581,14 @@ export default function PastEventsPage() {
                         className="min-w-0 text-sm font-bold uppercase tracking-[0.16em]"
                         style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive-deep)' }}
                       >
-                        Jump to month
+                        {pe.jumpToMonth}
                       </p>
                       <button
                         type="button"
                         onClick={() => setTocOpen(false)}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                         style={{ background: 'rgba(111, 101, 9, 0.12)', color: 'var(--color-olive-deep)' }}
-                        aria-label="Close"
+                        aria-label={pe.close}
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -1547,7 +1600,7 @@ export default function PastEventsPage() {
                       className="mb-3 grid w-full gap-2"
                       style={{ gridTemplateColumns: `repeat(${Math.min(tocByYear.length || 1, 3)}, minmax(0, 1fr))` }}
                       role="tablist"
-                      aria-label="Year"
+                      aria-label={pe.year}
                     >
                       {tocByYear.map(({ year }) => {
                         const isActive = activeTocYear?.year === year
@@ -1613,7 +1666,7 @@ export default function PastEventsPage() {
                   onClick={() => setTocOpen(open => !open)}
                   aria-expanded={tocOpen}
                   aria-controls="month-toc-panel"
-                  aria-label={tocOpen ? 'Close contents' : 'Open contents'}
+                  aria-label={tocOpen ? pe.closeContents : pe.openContents}
                   className={`relative z-10 flex items-center gap-1.5 self-center rounded-l-[1.75rem] border-2 border-r-0 px-2.5 py-6 ${tocOpen ? '' : 'animate-month-tab-peek'}`}
                   style={{
                     fontFamily: 'var(--font-kollektif)',
@@ -1635,13 +1688,13 @@ export default function PastEventsPage() {
                     className="text-[10px] font-bold uppercase tracking-[0.2em]"
                     style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                   >
-                    Scroll to
+                    {pe.scrollTo}
                   </span>
                 </button>
 
                 <nav
                   id="month-toc-panel"
-                  aria-label="Scroll to month"
+                  aria-label={pe.scrollToMonth}
                   className="overflow-hidden transition-all duration-300 ease-out"
                   style={{
                     width: tocOpen ? '13.5rem' : '0',
@@ -1655,7 +1708,7 @@ export default function PastEventsPage() {
                       filter: 'drop-shadow(-8px 4px 20px rgba(61, 57, 10, 0.22))',
                     }}
                   >
-                    <div className="relative z-[3] flex items-stretch -mb-[2px]" role="tablist" aria-label="Year">
+                    <div className="relative z-[3] flex items-stretch -mb-[2px]" role="tablist" aria-label={pe.year}>
                       {tocByYear.map(({ year }, index) => {
                         const isActive = activeTocYear?.year === year
                         return (
@@ -1744,7 +1797,8 @@ export default function PastEventsPage() {
                           className="text-xs sm:text-sm md:text-sm lg:text-base font-semibold tabular-nums pb-2 md:pb-3 lg:pb-4"
                           style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}
                         >
-                          {yearEventCount} event{yearEventCount === 1 ? '' : 's'}
+                          {yearEventCount}{' '}
+                          {yearEventCount === 1 ? pe.eventSingular : pe.eventPlural}
                         </span>
                       </div>
 
@@ -1770,11 +1824,13 @@ export default function PastEventsPage() {
                                   className="text-xs sm:text-sm md:text-sm lg:text-base font-semibold tabular-nums shrink-0 pb-1"
                                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-olive)' }}
                                 >
-                                  {eventCount} event{eventCount === 1 ? '' : 's'}
+                                  {eventCount}{' '}
+                                  {eventCount === 1 ? pe.eventSingular : pe.eventPlural}
                                 </span>
                               </div>
 
                               <MobileMonthCarousel
+                                key={`${month.monthKey}-${carouselEpoch}`}
                                 events={month.dateGroups.flatMap(group => group.events)}
                                 renderCard={renderMobileCard}
                                 showTopBadge={isFirstMonthOverall}
@@ -1794,10 +1850,10 @@ export default function PastEventsPage() {
                                           }}
                                         >
                                           <div className="text-xs md:text-sm font-semibold leading-none mb-1 tracking-tight" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)' }}>
-                                            {group.date.toLocaleDateString('en-US', { weekday: 'short' })}
+                                            {group.date.toLocaleDateString(pe.dateLocale, { weekday: 'short' })}
                                           </div>
                                           <div className="text-2xl md:text-3xl lg:text-4xl font-bold uppercase tracking-tight leading-none" style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-cream)' }}>
-                                            {group.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                            {group.date.toLocaleDateString(pe.dateLocale, { month: 'short', day: 'numeric' })}
                                           </div>
                                         </div>
                                       </div>
@@ -1842,14 +1898,14 @@ export default function PastEventsPage() {
                   className="text-xs md:text-lg leading-snug md:leading-normal max-w-[18rem] md:max-w-none md:whitespace-nowrap"
                   style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)' }}
                 >
-                  Looking ahead? See what&apos;s coming up next.
+                  {pe.lookingAhead}
                 </p>
                 <Link
                   href="/events/upcoming"
                   className="past-events-link group inline-flex items-center gap-1 md:gap-1.5 text-[11px] md:text-base font-semibold"
                   style={{ fontFamily: 'var(--font-kollektif)', color: 'var(--color-brown-dark)' }}
                 >
-                  <span className="past-events-link-text">Check Upcoming Events</span>
+                  <span className="past-events-link-text">{pe.checkUpcoming}</span>
                   <svg
                     className="past-events-link-arrow w-3 h-3 md:w-4 md:h-4"
                     fill="none"
@@ -1878,13 +1934,13 @@ export default function PastEventsPage() {
                 className="text-2xl md:text-3xl font-normal mb-3"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-brown-dark)' }}
               >
-                No past events found
+                {pe.noPastFound}
               </h3>
               <p
                 className="text-base mb-10 leading-relaxed"
                 style={{ fontFamily: 'var(--font-leiko)', color: 'var(--color-olive)' }}
               >
-                Try another filter or see what&apos;s coming up.
+                {pe.noPastHint}
               </p>
               <Link
                 href="/events/upcoming"
@@ -1895,7 +1951,7 @@ export default function PastEventsPage() {
                   color: 'var(--color-cream)',
                 }}
               >
-                Upcoming Events
+                {pe.upcomingEvents}
               </Link>
             </div>
           )}

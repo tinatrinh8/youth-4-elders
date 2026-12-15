@@ -116,119 +116,119 @@ export const contactCopy = {
     socialsHeading: "We're here, there, a bit everywhere!",
   },
   fr: {
-    titleWords: ['Bâtissons', 'demain', 'ensemble.'],
-    caption: 'On a hâte de vous lire.',
+    titleWords: ['Restons', 'en', 'lien.'],
+    caption: 'On aimerait avoir de vos nouvelles.',
     form: {
       nameLabel: 'Nom (obligatoire',
       firstNamePlaceholder: 'Prénom',
-      lastNamePlaceholder: 'Nom',
+      lastNamePlaceholder: 'Nom de famille',
       organizationLabel: 'Organisation',
       organizationPlaceholder: 'École, entreprise ou groupe (facultatif)',
       emailLabel: 'Courriel (obligatoire',
       emailPlaceholder: 'Votre courriel',
-      phoneLabel: 'Téléphone',
+      phoneLabel: 'Numéro de téléphone',
       phonePlaceholder: 'Votre numéro de téléphone',
-      serviceLabel: 'Objet',
-      messageLabel: 'Qu’avez-vous en tête?',
-      messagePlaceholder: 'Écrivez-nous, posez une question ou dites simplement bonjour...',
+      serviceLabel: 'Sujet',
+      messageLabel: 'Que souhaitez-vous nous dire ?',
+      messagePlaceholder: 'Posez une question, proposez une idée ou dites simplement bonjour…',
       submitLabel: 'Envoyer',
-      submittingLabel: 'Envoi...',
-      successMessage: 'C’est reçu — nous avons bien votre message et nous vous répondrons bientôt!',
-      submitAnother: 'Envoyer un autre message',
-      errorFallback: 'Une erreur s’est produite — veuillez réessayer.',
+      submittingLabel: 'Envoi…',
+      successMessage: 'Message reçu ! Nous vous répondrons bientôt.',
+      submitAnother: 'Écrire un autre message',
+      errorFallback: 'Une erreur est survenue. Veuillez réessayer.',
       errors: {
-        nameRequired: 'Veuillez entrer votre nom',
-        emailRequired: 'Veuillez entrer votre courriel',
+        nameRequired: 'Veuillez indiquer votre nom',
+        emailRequired: 'Veuillez indiquer votre courriel',
         emailInvalid: 'Veuillez entrer une adresse courriel valide',
         phoneInvalid: 'Veuillez entrer un numéro de téléphone valide',
         messageRequired: 'Veuillez écrire votre message',
       },
       serviceOptions: [
-        { value: '', label: 'Sélectionnez...' },
+        { value: '', label: 'Choisir…' },
         { value: 'volunteer', label: 'Bénévolat' },
         { value: 'partnership', label: 'Partenariat' },
         { value: 'events', label: 'Événements et programmes' },
-        { value: 'membership', label: 'Adhésion' },
-        { value: 'donations', label: 'Dons et soutien' },
+        { value: 'membership', label: 'Devenir membre' },
+        { value: 'donations', label: 'Dons et appui' },
         { value: 'media', label: 'Médias et presse' },
-        { value: 'collaboration', label: 'Collaboration et projets' },
-        { value: 'general', label: 'Demande générale' },
+        { value: 'collaboration', label: 'Projets et collaborations' },
+        { value: 'general', label: 'Question générale' },
         { value: 'other', label: 'Autre' },
       ],
     },
     faq: {
-      heading: 'Des questions?',
-      subheading: 'On a des réponses.',
-      clubInfoLinkLabel: 'Info du club',
+      heading: 'Vous avez des questions ?',
+      subheading: 'Voici nos réponses.',
+      clubInfoLinkLabel: 'À propos du club',
       pastEventsLinkLabel: 'Événements passés',
       sections: [
         {
-          title: 'Pour les membres intéressés',
+          title: 'Pour les personnes intéressées à devenir membres',
           faqs: [
             {
-              question: 'Quel engagement de temps est attendu des membres?',
+              question: 'Combien de temps faut-il s’engager comme membre ?',
               answer:
-                'Youth4Elders est conçu pour être **flexible**. La plupart des membres s’engagent au minimum à une **réunion mensuelle d’une heure** pour rester au courant des événements et de la planification! Selon leur disponibilité, les membres généraux peuvent offrir leur temps pour des événements ponctuels, des initiatives à court terme ou des placements continus.',
+                'Youth4Elders mise sur la **flexibilité**. La plupart des membres participent à une **réunion d’environ une heure par mois** pour rester au courant des activités et de la planification. Selon votre disponibilité, vous pouvez aussi vous joindre à des activités ponctuelles, à des projets à court terme ou à un engagement plus régulier.',
             },
             {
-              question: 'Comment les horaires de bénévolat sont-ils établis?',
+              question: 'Comment se planifient les horaires de bénévolat ?',
               answer:
-                'Les horaires se gèrent sur une **base d’inscription**. Les membres indiquent les quarts ou événements qui leur conviennent, et les placements sont attribués en conséquence. Nous priorisons l’**équilibre scolaire, la flexibilité et la constance** pour assurer une expérience positive aux bénévoles comme aux partenaires.',
+                'Tout se fait sur **inscription**. Les membres indiquent les moments ou les activités qui leur conviennent, puis les places sont attribuées en conséquence. Nous priorisons l’**équilibre avec les études, la souplesse et la régularité**, pour une expérience positive autant pour les bénévoles que pour nos partenaires.',
             },
             {
-              question: 'Y a-t-il des occasions de rejoindre l’équipe exécutive?',
+              question: 'Peut-on se joindre à l’équipe du club ?',
               answer:
-                '**Oui.** Youth4Elders recrute activement des membres motivés pour des rôles de leadership et d’exécutif tout au long de l’année. Les postes sont pourvus par un **processus de candidature et d’entrevue**, avec la possibilité de contribuer au développement des programmes, aux partenariats et à la stratégie organisationnelle.',
+                '**Oui.** Youth4Elders recrute tout au long de l’année des membres motivés pour des postes de responsabilité au sein de l’équipe. Les postes sont pourvus par **candidature et entrevue**, avec la possibilité de contribuer aux programmes, aux partenariats et à l’orientation du club.',
             },
             {
-              question: 'Ai-je besoin de vaccins ou d’immunisations particulières?',
+              question: 'Faut-il avoir certains vaccins ?',
               answer:
-                '**Certains sites partenaires peuvent exiger** des immunisations standards selon leurs politiques internes. Youth4Elders **communiquera toute exigence de santé ou d’immunisation à l’avance**, et des alternatives seront offertes lorsque possible.',
+                '**Certains milieux partenaires peuvent l’exiger**, selon leurs règles internes. Youth4Elders **vous informera à l’avance** de toute exigence de santé ou de vaccination, et proposera d’autres options lorsque c’est possible.',
             },
             {
-              question: 'Une vérification du secteur vulnérable (VSV) est-elle requise?',
+              question: 'Faut-il une vérification du secteur vulnérable (VSV) ?',
               answer:
-                'Une vérification du secteur vulnérable (VSV) n’est **généralement pas exigée** pour les membres de Youth4Elders. Cependant, **certains partenaires communautaires la demandent** pour les placements de bénévolat. Les membres qui souhaitent bénévoler auprès de ces partenaires devront obtenir une VSV, et **Youth4Elders fournira les documents nécessaires** pour faciliter le processus.',
+                'Une VSV n’est **généralement pas exigée** pour faire partie de Youth4Elders. Par contre, **certains partenaires la demandent** pour du bénévolat sur place. Si vous souhaitez vous engager auprès de ces partenaires, il faudra obtenir une VSV ; **Youth4Elders vous fournira les documents nécessaires** pour faciliter la démarche.',
             },
             {
-              question: 'Ai-je besoin de certifications ou d’une formation préalable pour bénévoler?',
+              question: 'Faut-il déjà avoir des certifications ou une formation pour faire du bénévolat ?',
               answer:
-                '**Aucune certification préalable n’est requise.** Tous les bénévoles reçoivent une **orientation et une formation adaptée au rôle** offerte par Youth4Elders. Pour certains programmes spécialisés, une formation supplémentaire peut être offerte avec nos organisations partenaires. Indiquez dans votre candidature si vous avez une formation en premiers soins ou toute certification pertinente.',
+                '**Non, aucune certification n’est exigée au départ.** Tous les bénévoles reçoivent une **orientation et une formation adaptée à leur rôle** de la part de Youth4Elders. Pour certains programmes plus spécialisés, une formation supplémentaire peut être offerte avec nos partenaires. Mentionnez dans votre inscription si vous avez une formation en premiers soins ou une certification pertinente.',
             },
             {
-              question: 'Pourrai-je créer et diriger ma propre initiative ou mon propre événement?',
+              question: 'Puis-je proposer et diriger mon propre projet ou événement ?',
               answer:
-                '**Absolument.** Youth4Elders encourage fortement l’innovation menée par les membres. Les bénévoles sont invités à **concevoir, proposer et diriger leurs propres programmes**, ateliers ou événements, avec le mentorat et le soutien de l’équipe exécutive.',
+                '**Oui, tout à fait.** Youth4Elders encourage les idées venues des membres. Vous pouvez **concevoir, proposer et mener vos propres programmes**, ateliers ou événements, avec l’accompagnement et le soutien de l’équipe.',
             },
           ],
         },
         {
-          title: 'Pour les partenaires communautaires intéressés',
+          title: 'Pour les partenaires communautaires',
           faqs: [
             {
-              question: 'Que propose Youth4Elders en tant qu’organisme?',
+              question: 'Que peut offrir Youth4Elders à votre organisme ?',
               answer:
-                'Youth4Elders offre des **bénévoles étudiants formés et fiables** qui soutiennent les aînés par le bénévolat. Notre approche mise sur le **lien intergénérationnel, le respect et un impact concret**.\n\nDécouvrez les événements et programmes que nous offrons sur nos pages __CLUB_INFO_LINK__ et __EVENTS_LINK__.',
+                'Youth4Elders met à votre disposition des **bénévoles étudiants formés et fiables** qui accompagnent les aînés. Notre approche mise sur le **lien entre les générations, le respect et un impact concret**.\n\nDécouvrez nos activités sur les pages __CLUB_INFO_LINK__ et __EVENTS_LINK__.',
             },
             {
-              question: 'Y a-t-il des frais associés à un partenariat avec Youth4Elders?',
+              question: 'Y a-t-il des frais pour collaborer avec Youth4Elders ?',
               answer:
-                '**Non.** Youth4Elders fonctionne comme un organisme **à but non lucratif, fondé sur le bénévolat**. **Nous n’exigeons aucun paiement** pour nos services, car notre mission repose sur le service communautaire et l’accessibilité.',
+                '**Non.** Youth4Elders est un organisme **à but non lucratif, fondé sur le bénévolat**. **Nous ne facturons pas** nos services : notre mission repose sur l’entraide communautaire et l’accessibilité.',
             },
             {
-              question: 'Dans quelle mesure les horaires et la disponibilité de Youth4Elders sont-ils flexibles?',
+              question: 'À quel point vos horaires sont-ils flexibles ?',
               answer:
-                'Nous offrons une **grande flexibilité** d’horaire. Les activités peuvent avoir lieu en **semaine, en soirée ou la fin de semaine**, selon la disponibilité de chacun. Les horaires sont coordonnés pour répondre aux besoins des partenaires et à la capacité des bénévoles.',
+                'Nous offrons une **grande souplesse**. Les activités peuvent avoir lieu en **semaine, en soirée ou la fin de semaine**, selon ce qui convient à chacun. Les horaires sont établis pour répondre aux besoins du partenaire et à la disponibilité des bénévoles.',
             },
             {
-              question: 'Les organisations peuvent-elles demander des événements précis ou des programmes sur mesure?',
+              question: 'Peut-on demander un événement ou un programme sur mesure ?',
               answer:
-                '**Oui.** Youth4Elders accueille volontiers les **demandes officielles de programmes ou d’événements**. Nous collaborons avec les partenaires pour concevoir des **initiatives adaptées** aux objectifs de l’organisation, aux intérêts des résidents et aux contraintes logistiques.',
+                '**Oui.** Youth4Elders accueille volontiers les **demandes de programmes ou d’événements**. Nous travaillons avec vous pour créer des **activités adaptées** à vos objectifs, aux intérêts des résidents et à votre réalité sur le terrain.',
             },
           ],
         },
       ],
     },
-    socialsHeading: 'On est ici, là, un peu partout!',
+    socialsHeading: 'On est un peu partout !',
   },
 } as const

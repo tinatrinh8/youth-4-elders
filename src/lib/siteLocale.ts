@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { clubInfoCopy } from '@/lib/clubInfoCopy'
 import { contactCopy } from '@/lib/contactCopy'
+import { partnerCopy } from '@/lib/partnerCopy'
+import { teamCopy } from '@/lib/teamCopy'
 
 export type SiteLocale = 'en' | 'fr'
 
@@ -35,6 +37,15 @@ export const chromeCopy = {
       email: 'Email',
       contact: 'Contact',
       rights: '© 2026 Youth 4 Elders. All rights reserved.',
+      scrollToTop: 'Scroll to top',
+    },
+    loading: {
+      message: 'Loading...',
+      delayed: 'Taking a bit longer than usual...',
+    },
+    a11y: {
+      toggleMenu: 'Toggle menu',
+      closeMenu: 'Close menu',
     },
     modal: {
       badge: "let's connect",
@@ -118,6 +129,8 @@ export const chromeCopy = {
     },
     clubInfo: clubInfoCopy.en,
     contact: contactCopy.en,
+    partner: partnerCopy.en,
+    team: teamCopy.en,
   },
   fr: {
     nav: {
@@ -144,6 +157,15 @@ export const chromeCopy = {
       email: 'Courriel',
       contact: 'Contact',
       rights: '© 2026 Youth 4 Elders. Tous droits réservés.',
+      scrollToTop: 'Retour en haut',
+    },
+    loading: {
+      message: 'Chargement...',
+      delayed: 'Ça prend un peu plus de temps que d’habitude...',
+    },
+    a11y: {
+      toggleMenu: 'Ouvrir le menu',
+      closeMenu: 'Fermer le menu',
     },
     modal: {
       badge: 'Contactez-nous',
@@ -196,9 +218,9 @@ export const chromeCopy = {
         cards: [
           {
             title: "Série d'ateliers",
-            date: 'À recommencer de nouveau — automne 2026',
+            date: '18 sept. – 13 nov. 2026',
             description:
-              'Nos ateliers de technologies sont de retour! Sessions hebdomadaires pour aider les aînés avec leurs téléphones, applications et technologie de tous les jours au centre The Glebe.',
+              'Notre série d’ateliers technologiques est de retour au Glebe House! Les vendredis matin, nous aidons les aînés avec leurs téléphones, applications et la techno du quotidien.',
           },
           {
             title: 'Levée de fonds Krispy Kreme',
@@ -227,6 +249,8 @@ export const chromeCopy = {
     },
     clubInfo: clubInfoCopy.fr,
     contact: contactCopy.fr,
+    partner: partnerCopy.fr,
+    team: teamCopy.fr,
   },
 } as const
 
@@ -249,11 +273,14 @@ export function useSiteLocale() {
 
   useEffect(() => {
     setMounted(true)
-    setLocale(readStoredLocale())
+    const stored = readStoredLocale()
+    setLocale(stored)
+    document.documentElement.lang = stored
     const onChange = (e: Event) => {
       const detail = (e as CustomEvent<SiteLocale>).detail
-      if (detail === 'en' || detail === 'fr') setLocale(detail)
-      else setLocale(readStoredLocale())
+      const next = detail === 'en' || detail === 'fr' ? detail : readStoredLocale()
+      setLocale(next)
+      document.documentElement.lang = next
     }
     window.addEventListener(LOCALE_EVENT, onChange)
     window.addEventListener('storage', onChange)

@@ -59,10 +59,10 @@ export const events: CalendarEvent[] = [
         date,
         type: 'club' as const,
         description: isSession1
-          ? 'Our fall Technology Literacy Workshop at Glebe Centre Abbotsford—Friday sessions helping elders build confidence with phones, apps, and everyday tech. We bring lots of examples of lessons, activities, and real-life scenarios so everyone can learn at their own pace.'
+          ? 'Our fall Technology Literacy Workshop at Glebe Centre Abbotsford. Friday sessions helping elders build confidence with phones, apps, and everyday tech. We bring lots of examples of lessons, activities, and real-life scenarios so everyone can learn at their own pace.'
           : isSession3
-            ? 'Our fall Technology Workshop series at Glebe House—Friday mornings helping elders with phones, apps, and everyday tech.'
-            : 'A 6-week weekly workshop series teaching and helping with technology. Help elders with technology basics. Located at Glebe Centre Abbotsford.',
+            ? 'Our fall Technology Workshop series at Glebe House. Friday mornings helping elders with phones, apps, and everyday tech, with hands-on examples so everyone can learn at their own pace.'
+            : 'A six-week weekly workshop series at Glebe Centre Abbotsford helping elders with technology basics, phones, and apps. Hands-on examples, everyone learning at their own pace.',
       }
     })
   ),

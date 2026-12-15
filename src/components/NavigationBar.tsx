@@ -503,7 +503,7 @@ export default function NavigationBar() {
               background: mobileMenuOpen ? 'rgba(255, 255, 255, 0.1)' : 'transparent'
             }}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
+            aria-label={t.a11y.toggleMenu}
           >
             {mobileMenuOpen ? (
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -807,7 +807,7 @@ export default function NavigationBar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex h-8 w-8 items-center justify-center rounded-full"
                   style={{ color: navColors.text }}
-                  aria-label="Close menu"
+                  aria-label={t.a11y.closeMenu}
                 >
                   <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

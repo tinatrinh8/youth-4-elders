@@ -158,9 +158,9 @@ export const clubInfoCopy = {
       subtitle:
         "Inspirer l'engagement de leurs pairs, tout en mobilisant les jeunes, en sensibilisant la communauté et en ayant un impact concret et positif.",
       whatWeDoLabel: 'Ce que nous faisons',
-      whatWeDoTitle: 'Du soutien qui rejoint toutes les générations.',
+      whatWeDoTitle: 'Du support qui atteint tous les générations.',
       whatWeDoBody:
-        "Le club organise des **ateliers, événements, programmes et levées de fonds** conçus pour apporter un **soutien direct** aux aînés et sensibiliser la communauté aux enjeux qui les touchent. Nos programmes et services reposent sur un engagement envers **l'équité et l'accessibilité**, afin de garantir que les occasions de créer des liens et d'obtenir du soutien demeurent **inclusives et adaptées** aux différents besoins des personnes âgées.",
+        "Le club organise des **ateliers, évènements, programmes et levées de fonds** conçues pour apporter du **support direct** aux aînés et sensibiliser la communauté aux enjeux qui touchent les aînés. Nos programmes et services reposent sur un engagement envers **l'équité et l'accessibilité**, afin de garantir que les occasions de créer des liens et d'obtenir du soutien demeurent **inclusives et adaptées** aux différents besoins des personnes âgées.",
       whyLabel: 'Pourquoi vous impliquer',
       whyTitle: 'Développez vos compétences. Faites une réelle différence.',
       whyBullets: [
@@ -177,7 +177,7 @@ export const clubInfoCopy = {
     ideas: {
       title: 'Idées les bienvenues',
       body: "Vous avez une idée de programme ou d'événement? On aimerait l'entendre. Nous collaborons avec nos partenaires pour créer des initiatives adaptées à vos objectifs, aux intérêts de vos résidents et aux réalités de votre milieu.",
-      highlight: 'Partagez votre idée ci-dessous et concrétisons-la ensemble!',
+      highlight: 'Partagez votre idée ci-dessous et concrétisons-la ensemble !',
       nameLabel: 'Nom',
       namePlaceholder: 'ex. Marie Tremblay',
       emailLabel: 'Courriel',

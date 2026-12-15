@@ -101,6 +101,22 @@ body::-webkit-scrollbar {
   transition: background 0.8s ease-in-out;
 }
 
+/* Footer CTA scale paints over footer links — don’t clip it here.
+   Horizontal swipe is already contained by html/body overflow-x: clip. */
+.footer-root {
+  overflow: visible;
+}
+
+.footer-cta {
+  overflow: visible;
+}
+
+.footer-cta-heading {
+  position: relative;
+  z-index: 20;
+  max-width: none;
+}
+
 /* Scroll-to-top: fixed 3rem box only — never width:100% + left inset (overflows viewport) */
 .scroll-to-top-frame {
   top: auto;

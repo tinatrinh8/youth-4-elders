@@ -1,8 +1,16 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import Image from 'next/image'
 import joinUsContent from '@/content/join-us.json'
+import {
+  joinUsFormCopy,
+  joinUsLandingCopy,
+  joinUsTeamFormCopy,
+  joinUsValidationCopy,
+  type JoinUsValidationCopy,
+} from '@/lib/joinUsCopy'
+import { useSiteLocale } from '@/lib/siteLocale'
 
 function withBold(text: string) {
   return text.split(/(\*\*.*?\*\*)/g).map((part, idx) =>
@@ -174,7 +182,7 @@ interface Question {
   accept?: string
 }
 
-const content = joinUsContent as {
+type JoinUsContent = {
   page: { headline: string; tagline: string }
   cards: {
     generalMember: { title: string; description: string }
@@ -187,7 +195,7 @@ const content = joinUsContent as {
       pausedLabel: string
       closedStatus: string
       closedCta: string
-  }
+    }
   }
   applyBox: { generalTitle: string; teamTitle: string; cta: string }
   form: {
@@ -208,9 +216,12 @@ const content = joinUsContent as {
     schoolSituationOptions: { value: string; label: string }[]
     experienceChoiceLabel: string
     optionOutline: string
-optionResume: string
-  resumeFileNote: string
-  experiencePlaceholder: string
+    optionResume: string
+    resumeFileNote: string
+    chooseFile: string
+    noFileChosen: string
+    fileSelected: string
+    experiencePlaceholder: string
     linkedinLabel: string
     linkedinPlaceholder: string
     questions: Array<{
@@ -228,6 +239,7 @@ optionResume: string
     uOttawaConfirmEyebrow: string
     uOttawaConfirmTitle: string
     uOttawaConfirmBody: string
+    uOttawaConfirmAckLabel: string
     uOttawaConfirmLabel: string
     uOttawaConfirmError: string
     programLabel: string
@@ -243,6 +255,7 @@ optionResume: string
     referralNamePlaceholder: string
     whyJoinLabel: string
     whyJoinPlaceholder: string
+    selectPlaceholder: string
     teamRoleOptions: { value: string; label: string }[]
     teamRoleSecondOptions: { value: string; label: string }[]
   }
@@ -262,19 +275,73 @@ optionResume: string
     submitAnother: string
   }
   loading: { message: string }
+  validation: JoinUsValidationCopy
 }
 
-const questions: Question[] = content.form.questions.map((q) => ({
-  id: q.id as keyof FormData,
-  label: q.label,
-  type: q.type as Question['type'],
-  required: q.required,
-  placeholder: q.placeholder,
-  options: q.options,
-  accept: q.accept
-}))
+function buildJoinUsContent(locale: 'en' | 'fr'): JoinUsContent {
+  const base = joinUsContent as Omit<JoinUsContent, 'validation'>
+  const landing = joinUsLandingCopy[locale]
+  const formFr = joinUsFormCopy.fr
+  return {
+    ...base,
+    page: landing.page,
+    cards: {
+      generalMember: landing.cards.generalMember,
+      execMember: {
+        ...base.cards.execMember,
+        ...landing.cards.execMember,
+      },
+    },
+    applyBox: {
+      ...base.applyBox,
+      ...landing.applyBox,
+    },
+    form: locale === 'fr' ? { ...base.form, ...formFr } : base.form,
+    // Always take team form from locale copy (JSON has no ack/selectPlaceholder).
+    teamForm: joinUsTeamFormCopy[locale],
+    validation: joinUsValidationCopy[locale],
+    loading:
+      locale === 'fr' ? { message: formFr.submitting } : base.loading,
+    success:
+      locale === 'fr'
+        ? {
+            ...base.success,
+            general: {
+              title: 'Merci pour votre inscription !',
+              messageBeforeLink: 'Vous êtes sur la liste. Suivez notre ',
+              instagramLabel: 'Instagram',
+              messageAfterLink:
+                ' pour connaître nos prochains événements. Nous pourrions aussi vous écrire par courriel.',
+              cue: 'Restez à l’affût, venez quand vous le pouvez, et bienvenue dans la communauté Y4E.',
+            },
+            team: {
+              title: 'Merci pour votre candidature !',
+              message:
+                'Nous avons bien reçu votre candidature pour un poste dans l’équipe. Nous vous répondrons dès que possible.',
+              cue: 'Surveillez votre boîte de réception : nous vous écrirons bientôt pour la suite.',
+            },
+            submitAnother: 'Faire une autre inscription',
+          }
+        : base.success,
+  }
+}
 
 export default function JoinUs() {
+  const { locale } = useSiteLocale()
+  const content = useMemo(() => buildJoinUsContent(locale), [locale])
+  const questions: Question[] = useMemo(
+    () =>
+      content.form.questions.map((q) => ({
+        id: q.id as keyof FormData,
+        label: q.label,
+        type: q.type as Question['type'],
+        required: q.required,
+        placeholder: q.placeholder,
+        options: q.options,
+        accept: q.accept,
+      })),
+    [content]
+  )
   const emptyForm = (): FormData => ({
     name: '',
     email: '',
@@ -358,33 +425,35 @@ export default function JoinUs() {
 
   // Design: dark text on light backgrounds for readability
 
+  const v = content.validation
+
   // Validation functions
   const validateField = (id: keyof FormData, value: string): string => {
-    if (id === 'whyJoin' && !value.trim()) return 'This field is required'
+    if (id === 'whyJoin' && !value.trim()) return v.fieldRequired
     if (id === 'name' || id === 'email') {
-      if (!value.trim()) return 'This field is required'
+      if (!value.trim()) return v.fieldRequired
     }
     if (!isTeamApp && !value.trim() && questions.find(q => q.id === id)?.required) {
-      return 'This field is required'
+      return v.fieldRequired
     }
 
     switch (id) {
       case 'email':
         if (value.trim() && !value.includes('@')) {
-          return 'Email must contain an @ symbol'
+          return v.emailAt
         }
         if (value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-          return 'Please enter a valid email address'
+          return v.emailInvalid
         }
         break
       case 'name':
         if (value.trim() && value.trim().length < 2) {
-          return 'Name must be at least 2 characters'
+          return v.nameTooShort
         }
         break
       case 'whyJoin':
         if (value.trim() && value.trim().length < 10) {
-          return 'Please provide a more detailed answer (at least 10 characters)'
+          return v.whyJoinTooShort
         }
         break
     }
@@ -427,25 +496,25 @@ export default function JoinUs() {
       }
       if (!formData.program.trim()) {
         valid = false
-        next.program = 'Please enter your program'
+        next.program = v.programRequired
       }
       if (!formData.year) {
         valid = false
-        next.year = 'Please select your year'
+        next.year = v.yearRequired
       }
       if (!formData.teamRole) {
         valid = false
-        next.teamRole = 'Please select your first-choice role'
+        next.teamRole = v.teamRoleRequired
       } else if (formData.teamRole === 'Other' && !formData.teamRoleOther.trim()) {
         valid = false
-        next.teamRoleOther = 'Please tell us which role you’re interested in'
+        next.teamRoleOther = v.teamRoleOtherRequired
       }
       if (!formData.teamRoleSecond) {
         valid = false
-        next.teamRoleSecond = 'Please select a second-choice role (or “No second preference”)'
+        next.teamRoleSecond = v.teamRoleSecondRequired
       } else if (formData.teamRoleSecond === 'Other' && !formData.teamRoleSecondOther.trim()) {
         valid = false
-        next.teamRoleSecondOther = 'Please tell us which fallback role you’re interested in'
+        next.teamRoleSecondOther = v.teamRoleSecondOtherRequired
       } else if (
         formData.teamRole &&
         formData.teamRoleSecond !== 'No second preference' &&
@@ -453,14 +522,14 @@ export default function JoinUs() {
         formData.teamRole !== 'Other'
       ) {
         valid = false
-        next.teamRoleSecond = 'Please choose a different fallback role'
+        next.teamRoleSecond = v.teamRoleSecondDifferent
       } else if (
         formData.teamRole === 'Other' &&
         formData.teamRoleSecond === 'Other' &&
         formData.teamRoleOther.trim().toLowerCase() === formData.teamRoleSecondOther.trim().toLowerCase()
       ) {
         valid = false
-        next.teamRoleSecondOther = 'Please choose a different fallback role'
+        next.teamRoleSecondOther = v.teamRoleSecondDifferent
       }
     } else {
     questions.forEach((q) => {
@@ -471,28 +540,28 @@ export default function JoinUs() {
     })
       if (!formData.schoolStatus) {
         valid = false
-        next.schoolStatus = 'Please select your current school status'
+        next.schoolStatus = v.schoolStatusRequired
       } else if (formData.schoolStatus === 'university-college') {
         if (!formData.schoolName.trim()) {
           valid = false
-          next.schoolName = 'Please enter your university or college'
+          next.schoolName = v.universityRequired
         }
       } else if (formData.schoolStatus === 'high-school') {
         if (!formData.schoolName.trim()) {
           valid = false
-          next.schoolName = 'Please enter your high school'
+          next.schoolName = v.highSchoolRequired
         }
         if (!formData.year) {
           valid = false
-          next.year = 'Please select your grade'
+          next.year = v.gradeRequired
         }
       } else if (formData.schoolStatus === 'not-in-school') {
         if (!formData.schoolSituation) {
           valid = false
-          next.schoolSituation = 'Please select what best describes you'
+          next.schoolSituation = v.schoolSituationRequired
         } else if (formData.schoolSituation === 'Other' && !formData.schoolSituationOther.trim()) {
           valid = false
-          next.schoolSituationOther = 'Please tell us a bit more'
+          next.schoolSituationOther = v.schoolSituationOtherRequired
         }
       }
     }
@@ -504,15 +573,15 @@ export default function JoinUs() {
     const choseResumeButNoFile = formData.experienceResume && !formData.resumeFileName
     if (noChoice) {
       valid = false
-      next.experienceOrResume = 'Please choose to upload a resume or outline your relevant experience'
+      next.experienceOrResume = v.experienceOrResumeRequired
     } else {
       if (choseOutlineButEmpty) {
         valid = false
-        next.experience = 'Please outline your relevant experience'
+        next.experience = v.experienceOutlineRequired
       }
       if (choseResumeButNoFile) {
         valid = false
-        next.resumeFileName = 'Please upload a resume'
+        next.resumeFileName = v.resumeRequired
       }
     }
     }
@@ -534,14 +603,14 @@ export default function JoinUs() {
       if (!okType) {
         resumeFileRef.current = null
         setFormData({ ...formData, resumeFileName: '' })
-        setFieldErrors({ ...fieldErrors, resumeFileName: 'Please upload a PDF or DOC/DOCX file' })
+        setFieldErrors({ ...fieldErrors, resumeFileName: v.resumeFileType })
         e.target.value = ''
         return
       }
       if (file.size > 8 * 1024 * 1024) {
         resumeFileRef.current = null
         setFormData({ ...formData, resumeFileName: '' })
-        setFieldErrors({ ...fieldErrors, resumeFileName: 'Resume must be 8 MB or smaller' })
+        setFieldErrors({ ...fieldErrors, resumeFileName: v.resumeFileSize })
         e.target.value = ''
         return
       }
@@ -994,7 +1063,7 @@ export default function JoinUs() {
                         </span>
                         <span className="min-w-0">
                           <span className="block text-[10px] font-bold uppercase tracking-[0.16em] mb-1" style={{ color: 'var(--color-brown-dark)' }}>
-                            Applicant acknowledgement
+                            {content.teamForm.uOttawaConfirmAckLabel}
                           </span>
                           <span className="block text-sm md:text-base leading-snug font-medium">
                             {content.teamForm.uOttawaConfirmLabel}
@@ -1041,7 +1110,7 @@ export default function JoinUs() {
                         fontSize: '1rem'
                       }}
                     >
-                      <span className="text-base md:text-lg">{questions.find(q => q.id === 'year')?.options?.find((o) => o.value === formData.year)?.label ?? 'Select...'}</span>
+                      <span className="text-base md:text-lg">{questions.find(q => q.id === 'year')?.options?.find((o) => o.value === formData.year)?.label ?? content.teamForm.selectPlaceholder}</span>
                       <svg className={`w-5 h-5 flex-shrink-0 absolute right-5 top-1/2 -translate-y-1/2 transition-transform ${openSelectId === 'year' ? 'rotate-180' : ''}`} style={{ color: 'var(--color-brown-dark)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                       </svg>
@@ -1080,7 +1149,7 @@ export default function JoinUs() {
                         fontSize: '1rem'
                       }}
                     >
-                      <span className="text-base md:text-lg">{content.teamForm.teamRoleOptions.find((o) => o.value === formData.teamRole)?.label ?? 'Select...'}</span>
+                      <span className="text-base md:text-lg">{content.teamForm.teamRoleOptions.find((o) => o.value === formData.teamRole)?.label ?? content.teamForm.selectPlaceholder}</span>
                       <svg className={`w-5 h-5 flex-shrink-0 absolute right-5 top-1/2 -translate-y-1/2 transition-transform ${openSelectId === 'teamRole' ? 'rotate-180' : ''}`} style={{ color: 'var(--color-brown-dark)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                       </svg>
@@ -1159,7 +1228,7 @@ export default function JoinUs() {
                         fontSize: '1rem'
                       }}
                     >
-                      <span className="text-base md:text-lg">{content.teamForm.teamRoleSecondOptions.find((o) => o.value === formData.teamRoleSecond)?.label ?? 'Select...'}</span>
+                      <span className="text-base md:text-lg">{content.teamForm.teamRoleSecondOptions.find((o) => o.value === formData.teamRoleSecond)?.label ?? content.teamForm.selectPlaceholder}</span>
                       <svg className={`w-5 h-5 flex-shrink-0 absolute right-5 top-1/2 -translate-y-1/2 transition-transform ${openSelectId === 'teamRoleSecond' ? 'rotate-180' : ''}`} style={{ color: 'var(--color-brown-dark)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                       </svg>
@@ -1723,18 +1792,37 @@ export default function JoinUs() {
                         {formData.experienceResume && (
                           <div className="space-y-2">
                             <p className="text-sm text-[var(--color-brown-dark)] opacity-80" style={{ fontFamily: 'var(--font-kollektif)' }}>{content.form.resumeFileNote}</p>
-                            <input
-                              type="file"
-                              accept=".pdf,.doc,.docx"
-                              onChange={handleFileChange}
-                              className="w-full text-base md:text-lg text-[var(--color-brown-dark)] file:mr-4 file:py-3 file:px-5 file:rounded-lg file:border-0 file:font-semibold file:bg-[var(--color-brown-dark)] file:text-[var(--color-cream)] file:text-base"
-                              style={{ fontFamily: 'var(--font-kollektif)', borderColor: fieldErrors.resumeFileName ? 'var(--color-error)' : 'transparent' }}
-                            />
+                            <div className="flex flex-wrap items-center gap-3">
+                              <input
+                                id="join-us-resume-input"
+                                type="file"
+                                accept=".pdf,.doc,.docx"
+                                onChange={handleFileChange}
+                                className="sr-only"
+                              />
+                              <label
+                                htmlFor="join-us-resume-input"
+                                className="inline-flex cursor-pointer items-center rounded-lg px-5 py-3 text-base font-semibold"
+                                style={{
+                                  fontFamily: 'var(--font-kollektif)',
+                                  background: 'var(--color-brown-dark)',
+                                  color: 'var(--color-cream)',
+                                }}
+                              >
+                                {content.form.chooseFile}
+                              </label>
+                              <span
+                                className="text-base md:text-lg text-[var(--color-brown-dark)]"
+                                style={{ fontFamily: 'var(--font-kollektif)' }}
+                              >
+                                {formData.resumeFileName || content.form.noFileChosen}
+                              </span>
+                            </div>
                             {fieldErrors.resumeFileName && (
                               <p className="text-base text-[var(--color-error)] mt-1.5" style={{ fontFamily: 'var(--font-kollektif)' }}>{fieldErrors.resumeFileName}</p>
                             )}
                             {formData.resumeFileName && !fieldErrors.resumeFileName && (
-                              <p className="text-base text-[var(--color-brown-dark)] opacity-80" style={{ fontFamily: 'var(--font-kollektif)' }}>Selected: {formData.resumeFileName}</p>
+                              <p className="text-base text-[var(--color-brown-dark)] opacity-80" style={{ fontFamily: 'var(--font-kollektif)' }}>{content.form.fileSelected} {formData.resumeFileName}</p>
                             )}
           </div>
                         )}
@@ -1827,15 +1915,34 @@ export default function JoinUs() {
                   </div>
                 ) : q.type === 'file' ? (
                   <div className="space-y-2">
-                    <input
-                      type="file"
-                      accept={q.accept || '.pdf,.doc,.docx'}
-                      onChange={handleFileChange}
-                      className="w-full text-base md:text-lg text-[var(--color-brown-dark)] file:mr-4 file:py-3 file:px-5 file:rounded-lg file:border-0 file:font-semibold file:bg-[var(--color-brown-dark)] file:text-[var(--color-cream)] file:text-base"
-                      style={{ fontFamily: 'var(--font-kollektif)' }}
-                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        id={`join-us-file-${q.id}`}
+                        type="file"
+                        accept={q.accept || '.pdf,.doc,.docx'}
+                        onChange={handleFileChange}
+                        className="sr-only"
+                      />
+                      <label
+                        htmlFor={`join-us-file-${q.id}`}
+                        className="inline-flex cursor-pointer items-center rounded-lg px-5 py-3 text-base font-semibold"
+                        style={{
+                          fontFamily: 'var(--font-kollektif)',
+                          background: 'var(--color-brown-dark)',
+                          color: 'var(--color-cream)',
+                        }}
+                      >
+                        {content.form.chooseFile}
+                      </label>
+                      <span
+                        className="text-base md:text-lg text-[var(--color-brown-dark)]"
+                        style={{ fontFamily: 'var(--font-kollektif)' }}
+                      >
+                        {formData.resumeFileName || content.form.noFileChosen}
+                      </span>
+                    </div>
                     {formData.resumeFileName && (
-                      <p className="text-base text-[var(--color-brown-dark)] opacity-80" style={{ fontFamily: 'var(--font-kollektif)' }}>Selected: {formData.resumeFileName}</p>
+                      <p className="text-base text-[var(--color-brown-dark)] opacity-80" style={{ fontFamily: 'var(--font-kollektif)' }}>{content.form.fileSelected} {formData.resumeFileName}</p>
                 )}
               </div>
             ) : (

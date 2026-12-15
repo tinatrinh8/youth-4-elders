@@ -13,6 +13,8 @@ import {
 import PastGalleryView from './PastGalleryView'
 import { clearGalleryParents, galleryHref } from './galleryNav'
 import { clearGalleryBodyClasses, syncPageBackground } from '@/lib/pageBackground'
+import { useSiteLocale } from '@/lib/siteLocale'
+import { pastEventsCopy } from '@/lib/pastEventsCopy'
 
 const SWIPE_MS = 900
 const EXIT_MS = 700
@@ -39,6 +41,8 @@ function parseGalleryId(href: string): string | null {
 }
 
 export function MemorySheetProvider({ children }: { children: ReactNode }) {
+  const { locale } = useSiteLocale()
+  const pe = pastEventsCopy[locale]
   const [sheetId, setSheetId] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const [exiting, setExiting] = useState(false)
@@ -49,6 +53,10 @@ export function MemorySheetProvider({ children }: { children: ReactNode }) {
 
   const finishClose = useCallback(() => {
     clearGalleryBodyClasses()
+    document.documentElement.style.overflow = ''
+    document.body.style.overflow = ''
+    document.documentElement.style.overflowX = ''
+    document.body.style.overflowX = ''
     setSheetId(null)
     setOpen(false)
     setExiting(false)
@@ -56,6 +64,10 @@ export function MemorySheetProvider({ children }: { children: ReactNode }) {
     closingRef.current = false
     // Sheet used pushState — force past-events olive (not leftover burgundy)
     syncPageBackground('/events/past', true)
+    // Remeasure mobile carousels / sticky dates after unlocking scroll
+    window.requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
   }, [])
 
   const beginClose = useCallback(
@@ -168,7 +180,7 @@ export function MemorySheetProvider({ children }: { children: ReactNode }) {
           className={`past-gallery-sheet${open && !exiting ? ' is-open' : ''}${exiting ? ' is-exiting' : ''}`}
           role="dialog"
           aria-modal="true"
-          aria-label="Club memory"
+          aria-label={pe.clubMemoryAria}
         >
           <PastGalleryView
             key={sheetId}

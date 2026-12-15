@@ -1048,9 +1048,11 @@
   }
 
   /* Burgundy footer covers any sticker bleed on tablet */
-  body.home-page-active footer {
+  body.home-page-active footer,
+  body.home-page-active .footer-root {
     position: relative !important;
     z-index: 30 !important;
+    overflow: visible !important;
   }
 
   /* Keep scroll-up inside the framed page (same 12px inset as hero/nav) */
@@ -1150,10 +1152,18 @@
   z-index: 10;
 }
 
-/* Footer always covers the sticker window when it scrolls in */
-body.home-page-active footer {
+/* Footer always covers the sticker window when it scrolls in.
+   overflow visible so “Ready to Make a Difference?” can scale over the footer. */
+body.home-page-active footer,
+body.home-page-active .footer-root {
   position: relative;
   z-index: 25;
+  overflow: visible !important;
+}
+
+body.home-page-active .footer-cta,
+body.home-page-active .footer-cta-heading {
+  overflow: visible !important;
 }
 
 @keyframes scrollText {

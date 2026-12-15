@@ -14,12 +14,13 @@ export function isConsecutiveDay(a: Date, b: Date) {
   return normalizeDay(b).getTime() - normalizeDay(a).getTime() === MS_PER_DAY
 }
 
-export function formatRange(start: Date, end?: Date) {
+export function formatRange(start: Date, end?: Date, locale: 'en' | 'fr' = 'en') {
+  const dateLocale = locale === 'fr' ? 'fr-CA' : 'en-US'
   const s = normalizeDay(start)
   const e = end ? normalizeDay(end) : undefined
 
   if (!e || e.getTime() === s.getTime()) {
-    return s.toLocaleDateString('en-US', {
+    return s.toLocaleDateString(dateLocale, {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
@@ -30,13 +31,13 @@ export function formatRange(start: Date, end?: Date) {
   const sameYear = s.getFullYear() === e.getFullYear()
   const sameMonth = sameYear && s.getMonth() === e.getMonth()
 
-  const startStr = s.toLocaleDateString('en-US', {
+  const startStr = s.toLocaleDateString(dateLocale, {
     month: 'long',
     day: 'numeric',
     ...(sameYear ? {} : { year: 'numeric' })
   })
 
-  const endStr = e.toLocaleDateString('en-US', {
+  const endStr = e.toLocaleDateString(dateLocale, {
     month: sameMonth ? undefined : 'long',
     day: 'numeric',
     year: 'numeric'
@@ -45,7 +46,16 @@ export function formatRange(start: Date, end?: Date) {
   return `${startStr} – ${endStr}`
 }
 
-export function getTimeFromDescription(description?: string) {
+function to24h(hourStr: string, meridian: string): string {
+  let h = parseInt(hourStr.split(':')[0], 10)
+  const mins = hourStr.includes(':') ? hourStr.split(':')[1] : null
+  const m = meridian.toUpperCase()
+  if (m === 'PM' && h < 12) h += 12
+  if (m === 'AM' && h === 12) h = 0
+  return mins ? `${h} h ${mins}` : `${h} h`
+}
+
+export function getTimeFromDescription(description?: string, locale: 'en' | 'fr' = 'en') {
   if (!description) return null
   const range = description.match(
     /(\d{1,2}(?::\d{2})?)\s*[–-]\s*(\d{1,2}(?::\d{2})?)\s*(AM|PM|am|pm)/
@@ -54,16 +64,51 @@ export function getTimeFromDescription(description?: string) {
     const start = range[1]
     const end = range[2]
     const meridian = range[3].toUpperCase()
+    if (locale === 'fr') {
+      return `${to24h(start, meridian)} – ${to24h(end, meridian)}`
+    }
     return `${start}–${end} ${meridian}`
   }
+  // French already in description: "de 17 h à 18 h"
+  const frRange = description.match(/de\s+(\d{1,2})\s*h(?:\s*(\d{2}))?\s*à\s+(\d{1,2})\s*h(?:\s*(\d{2}))?/i)
+  if (frRange) {
+    const a = frRange[2] ? `${frRange[1]} h ${frRange[2]}` : `${frRange[1]} h`
+    const b = frRange[4] ? `${frRange[3]} h ${frRange[4]}` : `${frRange[3]} h`
+    return `${a} – ${b}`
+  }
   const timeMatch = description.match(/(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm))|(\d{1,2}\s*(?:AM|PM|am|pm))/i)
-  return timeMatch ? timeMatch[0].replace(/\s*(am|pm)$/i, (m) => ` ${m.trim().toUpperCase()}`) : null
+  if (!timeMatch) return null
+  if (locale === 'fr') {
+    const raw = timeMatch[0]
+    const m = raw.match(/(\d{1,2}(?::\d{2})?)\s*(AM|PM|am|pm)/i)
+    if (m) return to24h(m[1], m[2])
+  }
+  return timeMatch[0].replace(/\s*(am|pm)$/i, (m) => ` ${m.trim().toUpperCase()}`)
 }
 
-export function getLocationFromDescription(description?: string) {
+const LOCATION_FR: Record<string, string> = {
+  'Abbotsford Seniors Centre': 'Centre pour aînés Abbotsford',
+  'Glebe Centre Abbotsford': 'Glebe Centre Abbotsford',
+  'Glebe House': 'Glebe House',
+  'RGN Student Lounge': 'Salon étudiant du RGN',
+  'RGN Atrium': 'Atrium du RGN',
+  'UCU lobby': 'Hall du UCU',
+  'University Centre': 'Centre universitaire',
+  CRX: 'CRX',
+}
+
+export function localizeLocation(raw: string | null | undefined, locale: 'en' | 'fr' = 'en') {
+  if (!raw) return null
+  if (locale !== 'fr') return raw
+  return LOCATION_FR[raw] ?? raw
+}
+
+export function getLocationFromDescription(description?: string, locale: 'en' | 'fr' = 'en') {
   if (!description) return null
-  const locationMatch = description.match(/(?:at|located at|in)\s+([^.]+)/i)
-  return locationMatch ? locationMatch[1].trim() : null
+  const locationMatch = description.match(/(?:at|located at|in|à)\s+([^.!—–]+)/i)
+  if (!locationMatch) return null
+  const raw = locationMatch[1].trim().replace(/[,;:\s]+$/g, '')
+  return localizeLocation(raw, locale)
 }
 
 export function getEventColor(type: CalendarEvent['type']) {

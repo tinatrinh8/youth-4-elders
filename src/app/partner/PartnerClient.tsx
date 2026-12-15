@@ -6,6 +6,7 @@ import type { Entry } from 'contentful'
 import type { PartnerSkeleton, SponsorSkeleton } from '@/types/partner'
 import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 import type { Document } from '@contentful/rich-text-types'
+import { useSiteLocale } from '@/lib/siteLocale'
 
 interface PartnerClientProps {
   partners: Entry<PartnerSkeleton>[]
@@ -187,6 +188,12 @@ function floatEnterTransform(parallax: (typeof FLOATING_PHOTOS)[number]['paralla
 }
 
 export default function PartnerClient({ partners, sponsors }: PartnerClientProps) {
+  const { locale, t } = useSiteLocale()
+  const c = t.partner
+  const partnerLogoLeftClass =
+    locale === 'fr'
+      ? '-translate-x-3.5 md:-translate-x-5 lg:translate-x-0 lg:left-[390px]'
+      : '-translate-x-3.5 md:-translate-x-5 lg:translate-x-0 lg:left-[300px]'
   const [heroVisible, setHeroVisible] = useState(false)
   const [imagesVisible, setImagesVisible] = useState<boolean[]>([])
   const [partnerVisible, setPartnerVisible] = useState(false)
@@ -422,7 +429,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                 transitionDelay: '200ms'
               }}
             >
-              ( OUR SUPPORT )
+              {c.eyebrow}
             </div>
             <h1 
               className="text-4xl md:text-5xl lg:text-7xl xl:text-8xl font-bold mb-6 md:mb-7 lg:mb-8 leading-tight transition-all duration-1000 ease-out" 
@@ -434,7 +441,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                 transitionDelay: '400ms'
               }}
             >
-              Partners &<br />Sponsors
+              {c.titleLine1}<br />{c.titleLine2}
             </h1>
           </div>
           <p 
@@ -447,7 +454,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
               transitionDelay: '600ms'
             }}
           >
-            We wouldn&apos;t be able to do this without the generous support of our partners and sponsors. Their commitment to our mission enables us to grow our club and make a meaningful impact in our community.
+            {c.intro}
           </p>
         </div>
 
@@ -482,7 +489,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                               color: 'var(--color-olive-light)'
                             }}
                           >
-                            Our
+                            {c.partnerHeadingLine1}
                           </h2>
                           <h2 
                             className="text-2xl md:text-5xl lg:text-6xl font-bold leading-none"
@@ -491,10 +498,10 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                               color: 'var(--color-olive-light)'
                             }}
                           >
-                            Partner
+                            {c.partnerHeadingLine2}
                           </h2>
                         </div>
-                      <div className="relative w-14 h-14 md:w-36 md:h-36 lg:w-64 lg:h-64 flex-shrink-0 lg:absolute lg:left-[300px] lg:top-[-85px]">
+                      <div className={`relative w-14 h-14 md:w-36 md:h-36 lg:w-64 lg:h-64 flex-shrink-0 lg:absolute lg:top-[-85px] ${partnerLogoLeftClass}`}>
                         <Image
                           src="/assets/sponsors/glebe.png"
                           alt="The Glebe Centre"
@@ -516,7 +523,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                         color: 'var(--color-olive-light)'
                       }}
                     >
-                      We are proud to partner with The Glebe Centre, a cornerstone of care for older residents in Ottawa for over 130 years. Together, we bridge generations through meaningful connections, bringing together passionate students and caring elders. Our partnership includes technology assistance, workshops, and intergenerational programs that enrich the lives of both youth and seniors in our community, reflecting shared values of compassion, respect, and innovation.
+                      {c.glebeDescription}
                     </p>
                     
                     <div className="flex justify-start">
@@ -543,7 +550,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                           e.currentTarget.style.borderColor = 'var(--color-olive-light)'
                         }}
                       >
-                        Visit The Glebe Centre →
+                        {c.visitGlebe}
                       </a>
                     </div>
                   </div>
@@ -593,7 +600,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                               color: 'var(--color-pink-medium)'
                             }}
                           >
-                            Our
+                            {c.partnerHeadingLine1}
                           </h2>
                           <h2 
                             className="text-2xl md:text-5xl lg:text-6xl font-bold leading-none"
@@ -602,11 +609,11 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                               color: 'var(--color-pink-medium)'
                             }}
                           >
-                            Partner
+                            {c.partnerHeadingLine2}
                           </h2>
                         </div>
                         {logoUrl && (
-                          <div className="relative w-14 h-14 md:w-36 md:h-36 lg:w-64 lg:h-64 flex-shrink-0 lg:absolute lg:left-[300px] lg:top-[-85px]">
+                          <div className={`relative w-14 h-14 md:w-36 md:h-36 lg:w-64 lg:h-64 flex-shrink-0 lg:absolute lg:top-[100px] ${partnerLogoLeftClass}`}>
                             <Image
                               src={logoUrl}
                               alt={partnerName || 'Partner logo'}
@@ -647,7 +654,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                               fontWeight: '600'
                             }}
                           >
-                            Visit {partnerName} →
+                            {c.visitPartner.replace('{name}', partnerName)}
                           </a>
                         </div>
                       )}
@@ -699,7 +706,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                 transitionDelay: '200ms'
               }}
             >
-              Our Sponsors
+              {c.sponsorsTitle}
             </h2>
             <p 
               className="text-sm md:text-base lg:text-lg mx-auto max-w-md md:max-w-xl lg:max-w-none px-2 md:px-4 lg:px-0 lg:whitespace-nowrap transition-all duration-1000 ease-out"
@@ -711,7 +718,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                 transitionDelay: '400ms'
               }}
             >
-              Thank you for your continued support and partnership in building meaningful connections
+              {c.sponsorsThanks}
             </p>
           </div>
 
@@ -837,8 +844,8 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                     opacity: 0.9
                   }}
                 >
-                  <span className="font-semibold uppercase block md:inline" style={{ fontFamily: 'var(--font-freshwost), var(--font-kollektif), system-ui, Arial, sans-serif', color: 'var(--color-brown-dark)' }}>Become a Partner:</span>{' '}
-                  <span style={{ color: 'var(--color-brown-dark)' }}>We&apos;re always looking for organizations and businesses that share our mission of bridging generations. Reach out to us to explore how we can work together.</span>
+                  <span className="font-semibold uppercase block md:inline" style={{ fontFamily: 'var(--font-freshwost), var(--font-kollektif), system-ui, Arial, sans-serif', color: 'var(--color-brown-dark)' }}>{c.becomeLabel}</span>{' '}
+                  <span style={{ color: 'var(--color-brown-dark)' }}>{c.becomeBody}</span>
                 </p>
               </div>
               <a
@@ -863,7 +870,7 @@ export default function PartnerClient({ partners, sponsors }: PartnerClientProps
                   e.currentTarget.style.borderColor = 'var(--color-brown-dark)'
                 }}
               >
-                Get in Touch →
+                {c.contactCta}
               </a>
             </div>
           </div>
